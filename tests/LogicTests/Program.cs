@@ -21,6 +21,8 @@ internal static class Program
         DisabledAlarmStaysQuiet();
         SaveRoundTrip();
         LoadsVersion1Save();
+        ContainerV2RoundTrip();
+        ContainerV1StillLoads();
         NewMetrics();
         NumberParsing();
         HarmonyTargetsResolve();
@@ -298,5 +300,49 @@ internal static class Program
         Check("parse: 2M", AlarmWindow.TryParse("2M", out double v2) && v2 == 2_000_000, v2.ToString());
         Check("parse: 300,000", AlarmWindow.TryParse("300,000", out double v3) && v3 == 300_000, v3.ToString());
         Check("parse: junk rejected", !AlarmWindow.TryParse("abc", out _));
+    }
+
+    /// <summary>Saves are written as container 1 (alarms only) and read back.</summary>
+    private static void ContainerV2RoundTrip()
+    {
+        AlarmManager.Clear();
+        var ms = new MemoryStream();
+        using (var w = new BinaryWriter(ms, System.Text.Encoding.UTF8, true))
+        {
+            AlarmManager.Export(w);
+        }
+        ms.Position = 0;
+        using (var r = new BinaryReader(ms, System.Text.Encoding.UTF8, true))
+        {
+            Check("save: written as container 1 (alarms only)", r.ReadInt32() == 1);
+        }
+        ms.Position = 0;
+        using (var r = new BinaryReader(ms))
+        {
+            AlarmManager.Import(r);
+            Check("save: reads to the end", r.BaseStream.Position == r.BaseStream.Length);
+        }
+        Check("save: no ILS data handed over from a container-1 save", Api.TakeLegacyIlsData() == null);
+    }
+
+    /// <summary>A container-2 save (1.1.0 test builds) loads its alarms and keeps the ILS bytes for Route Optimizer.</summary>
+    private static void ContainerV1StillLoads()
+    {
+        var ms = new MemoryStream();
+        using (var w = new BinaryWriter(ms, System.Text.Encoding.UTF8, true))
+        {
+            w.Write(2); // container version 2
+            w.Write(0); // no alarms
+            w.Write(new byte[] { 2, 0, 0, 0, 1, 42 }); // stands in for the old ILS advisor block
+        }
+        ms.Position = 0;
+        using (var r = new BinaryReader(ms))
+        {
+            AlarmManager.Import(r);
+            Check("save v2 container: reads to the end", r.BaseStream.Position == r.BaseStream.Length);
+        }
+        byte[] legacy = Api.TakeLegacyIlsData();
+        Check("save v2 container: ILS bytes kept for Route Optimizer", legacy != null && legacy.Length == 6 && legacy[5] == 42);
+        Check("save v2 container: handed over only once", Api.TakeLegacyIlsData() == null);
     }
 }

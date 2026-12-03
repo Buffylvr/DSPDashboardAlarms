@@ -16,7 +16,8 @@ namespace DashboardAlarms
     {
         public const string Guid = "buffylvr.dsp.dashboardalarms";
         public const string Name = "Dashboard Alarms";
-        public const string Version = "1.0.1";
+        public const string Version = "1.1.0";
+        private const string ZhNote = "\n（中文由 AI 语言模型生成，作者不懂中文。）";
 
         internal static ManualLogSource Log;
         internal static float UiScale = 1f;
@@ -62,19 +63,23 @@ namespace DashboardAlarms
             Log = Logger;
             instance = this;
             sampleSeconds = Config.Bind("General", "SampleSeconds", 2f,
-                "How often (seconds) every alarm checks its chart's value.");
+                "How often (seconds) every alarm checks its chart's value.\n"
+                + "每个警报检查其图表数值的间隔（秒）。" + ZhNote);
             stockRefreshSeconds = Config.Bind("General", "StockRefreshSeconds", 30f,
-                "How often (seconds) stock and max-production alarms ask the game to recount storage and machines. The game counts one planet per tick, so lower values cost more CPU on big saves. Minimum 5.");
+                "How often (seconds) stock and max-production alarms ask the game to recount storage and machines. The game counts one planet per tick, so lower values cost more CPU on big saves. Minimum 5.\n"
+                + "库存和最大产能警报请求游戏重新统计仓储和设备的间隔（秒）。游戏每帧统计一个星球，数值越小在大型存档上越耗 CPU。最小 5。" + ZhNote);
             alarmVolumePercent = Config.Bind("Sound", "AlarmVolumePercent", 50,
-                new ConfigDescription("Alarm sound volume in percent. Also the \"Dashboard alarm volume\" slider in the game's Settings > Audio tab.",
+                new ConfigDescription("Alarm sound volume in percent. Also the \"Dashboard alarm volume\" slider in the game's Settings > Audio tab.\n"
+                    + "警报音量（百分比）。也可在游戏 设置 > 音频 中的“仪表盘警报音量”滑块调整。" + ZhNote,
                     new AcceptableValueRange<int>(0, 100)));
             playWithSoundOff = Config.Bind("Sound", "PlayWithSoundOff", true,
                 "true: alarms play at AlarmVolumePercent even when the game's master or sound effects volume is turned down or off. "
                 + "false: alarms follow the game's Game Master x Sound Effects volume (silent when effects are off). "
-                + "Also shown as a checkbox in the game's Settings > Audio tab.");
-            uiScale = Config.Bind("UI", "Scale", 1f, "Scale of the alarm windows and banner.");
+                + "Also shown as a checkbox in the game's Settings > Audio tab.\n"
+                + "true：即使游戏主音量或音效音量调低或关闭，警报仍按 AlarmVolumePercent 播放。false：警报跟随游戏 主音量 x 音效音量（音效关闭时静音）。也显示为游戏 设置 > 音频 中的复选框。" + ZhNote);
+            uiScale = Config.Bind("UI", "Scale", 1f, "Scale of the alarm windows and banner.\n警报窗口和横幅的缩放比例。" + ZhNote);
             listHotkey = Config.Bind("UI", "AlarmListHotkey", new KeyboardShortcut(KeyCode.A, KeyCode.LeftControl, KeyCode.LeftShift),
-                "Opens/closes the list of all dashboard alarms.");
+                "Opens/closes the list of all dashboard alarms.\n打开/关闭所有仪表盘警报的列表。" + ZhNote);
             ApplyConfig();
             Config.SettingChanged += (_, __) => ApplyConfig();
 
@@ -142,6 +147,7 @@ namespace DashboardAlarms
             // new game, or a save without our data
             AlarmWindow.Reset();
             AlarmManager.Clear();
+            Api.LegacyIlsData = null;
         }
     }
 }

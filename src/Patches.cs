@@ -25,7 +25,7 @@ namespace DashboardAlarms
                     return;
                 }
                 AlarmDefinition existing = AlarmManager.Find(plan.id);
-                string label = existing == null ? "Add alarm..." : existing.enabled ? "Edit alarm..." : "Edit alarm (off)...";
+                string label = existing == null ? L.T("Add alarm...", "添加警报……") : existing.enabled ? L.T("Edit alarm...", "编辑警报……") : L.T("Edit alarm (off)...", "编辑警报（已关闭）……");
                 UIPopupMenuButton btn = popupMenu.AddMenuButton(label, -1, showSeparateLine: true);
                 int planId = plan.id;
                 btn.onMenuButtonClick = (Action<int>)Delegate.Combine(btn.onMenuButtonClick, new Action<int>(_ =>

@@ -48,7 +48,9 @@ namespace DashboardAlarms
 
         // Same divisors the chart uses (UIChartAstroItemProduction.ShowInText) to turn a level's total into a per-minute rate.
         private static readonly double[] LevelMinutes = { 1, 10, 60, 600, 6000 };
-        private static readonly string[] LevelNames = { "1-minute", "10-minute", "1-hour", "10-hour", "100-hour" };
+        private static readonly string[] LevelNamesEn = { "1-minute", "10-minute", "1-hour", "10-hour", "100-hour" };
+        private static readonly string[] LevelNamesZh = { "1 分钟", "10 分钟", "1 小时", "10 小时", "100 小时" };
+        private static string[] LevelNames => L.Zh ? LevelNamesZh : LevelNamesEn;
 
         /// <summary>The chart's time setting (0..4); the "total" setting (5) falls back to 1 minute.</summary>
         public static int RateLevel(AstroItemProductionStatPlan plan) => plan.timeLevel >= 0 && plan.timeLevel <= 4 ? plan.timeLevel : 0;
@@ -175,11 +177,11 @@ namespace DashboardAlarms
         {
             if (astroFilter == -1)
             {
-                return "Cluster";
+                return L.T("Cluster", "星区");
             }
             if (astroFilter == 0)
             {
-                return "Local planet";
+                return L.T("Local planet", "当前星球");
             }
             if (astroFilter % 100 == 0)
             {

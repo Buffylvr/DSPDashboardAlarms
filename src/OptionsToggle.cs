@@ -21,10 +21,10 @@ namespace DashboardAlarms
     /// </summary>
     public static class OptionsToggle
     {
-        private const string CheckboxLabel = "Dashboard alarms play with sound off";
-        private const string VolumeLabel = "Dashboard alarm volume";
-        private const string TestLabel = "Test";
-        private const string NoteText = "The two options above are added by the DashboardAlarms mod.";
+        private static string CheckboxLabel => L.T("Dashboard alarms play with sound off", "音效关闭时仍播放仪表盘警报");
+        private static string VolumeLabel => L.T("Dashboard alarm volume", "仪表盘警报音量");
+        private static string TestLabel => L.T("Test", "试听");
+        private static string NoteText => L.T("The two options above are added by the DashboardAlarms mod.", "以上两个选项由 DashboardAlarms 模组添加（中文由 AI 生成）。");
 
         private static UIToggle toggle;
         private static Slider volumeSlider;

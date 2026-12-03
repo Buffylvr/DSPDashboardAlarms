@@ -540,7 +540,7 @@ namespace DashboardAlarms
             string unit = Metrics.Unit(a.metric);
             string cond = a.trigger == AlarmTrigger.Below ? $"< {Format(a.threshold)}{unit}"
                 : a.trigger == AlarmTrigger.Above ? $"> {Format(a.threshold)}{unit}"
-                : $"{a.dropPercent:0.#}% below {a.averageMinutes:0.#}-min average";
+                : L.T($"{a.dropPercent:0.#}% below {a.averageMinutes:0.#}-min average", $"低于 {a.averageMinutes:0.#} 分钟平均值 {a.dropPercent:0.#}%");
             return $"{item} {metric} ({area}) {cond}";
         }
 
@@ -576,7 +576,9 @@ namespace DashboardAlarms
 
         public static void Export(BinaryWriter w)
         {
-            w.Write(1); // container version
+            // Container version 1: the alarms only. (Version 2 came from unreleased 1.1.0 test builds that also held
+            // the ILS advisor's data, which now lives in the Route Optimizer mod.)
+            w.Write(1);
             int count = 0;
             foreach (AlarmDefinition a in Alarms)
             {
@@ -606,7 +608,15 @@ namespace DashboardAlarms
                 a.ResetRuntime();
                 Alarms.Add(a);
             }
-            _ = version;
+            // Version 2 (1.1.0 test builds): the ILS advisor's data follows. Keep the bytes for Route Optimizer,
+            // which takes them over on its first tick after the load (see Api.TakeLegacyIlsData).
+            Api.LegacyIlsData = null;
+            if (version >= 2 && r.BaseStream.Position < r.BaseStream.Length)
+            {
+                var rest = new System.IO.MemoryStream();
+                r.BaseStream.CopyTo(rest);
+                Api.LegacyIlsData = rest.ToArray();
+            }
             Plugin.Log?.LogInfo($"Loaded {Alarms.Count} dashboard alarm(s)");
         }
     }

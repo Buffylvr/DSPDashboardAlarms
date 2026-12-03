@@ -36,18 +36,30 @@ namespace DashboardAlarms
 
         public static bool NeedsMax(AlarmMetric m) => m == AlarmMetric.MaxProduction || m == AlarmMetric.UsePercent;
 
-        public static string Unit(AlarmMetric m) => m == AlarmMetric.Stock ? "" : m == AlarmMetric.UsePercent ? "%" : "/min";
+        public static string Unit(AlarmMetric m) => m == AlarmMetric.Stock ? "" : m == AlarmMetric.UsePercent ? "%" : L.T("/min", "/分钟");
+
+        public static string StateName(AlarmState s)
+        {
+            switch (s)
+            {
+                case AlarmState.Normal: return L.T("Normal", "正常");
+                case AlarmState.Pending: return L.T("Pending", "等待中");
+                case AlarmState.Alarming: return L.T("Alarming", "报警中");
+                case AlarmState.Snoozed: return L.T("Snoozed", "已暂停");
+                default: return s.ToString();
+            }
+        }
 
         public static string Name(AlarmMetric m)
         {
             switch (m)
             {
-                case AlarmMetric.Production: return "production";
-                case AlarmMetric.Consumption: return "consumption";
-                case AlarmMetric.Net: return "net";
-                case AlarmMetric.Stock: return "stock";
-                case AlarmMetric.MaxProduction: return "max production";
-                case AlarmMetric.UsePercent: return "use % of max production";
+                case AlarmMetric.Production: return L.T("production", "产量");
+                case AlarmMetric.Consumption: return L.T("consumption", "消耗");
+                case AlarmMetric.Net: return L.T("net", "净产量");
+                case AlarmMetric.Stock: return L.T("stock", "库存");
+                case AlarmMetric.MaxProduction: return L.T("max production", "最大产能");
+                case AlarmMetric.UsePercent: return L.T("use % of max production", "占最大产能 %");
                 default: return m.ToString();
             }
         }
@@ -225,5 +237,10 @@ namespace DashboardAlarms
             { "ui-error", "UI error" },
             { "research-complete", "Research complete" },
         };
+
+        private static readonly string[] ZhLabels = { "警告弹窗", "教程警告", "黑雾警报", "界面错误", "研究完成" };
+
+        /// <summary>The sound's label in the game's language.</summary>
+        public static string Label(int i) => L.Zh && i < ZhLabels.Length ? ZhLabels[i] : Options[i, 1];
     }
 }

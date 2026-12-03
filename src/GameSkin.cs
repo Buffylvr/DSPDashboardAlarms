@@ -9,6 +9,8 @@ namespace DashboardAlarms
     /// An IMGUI skin themed after the game's UI: the game's own font, dark translucent navy panels with a
     /// title band, cyan accents and borders, flat buttons with hover/pressed states, game-style
     /// checkboxes and dark input fields. Built lazily inside OnGUI (GUI.skin is only valid there).
+    /// Shared look: this file is kept identical in Dashboard Alarms and Route Optimizer (only the namespace
+    /// differs), so the author's mods look the same everywhere. Change both together.
     /// </summary>
     internal static class GameSkin
     {
@@ -42,9 +44,9 @@ namespace DashboardAlarms
         {
             get
             {
-                if (skin == null)
+                if (skin == null || builtZh != L.Zh)
                 {
-                    Build();
+                    Build(); // first use, or the game's language changed
                 }
                 return skin;
             }
@@ -54,7 +56,13 @@ namespace DashboardAlarms
         {
             skin = UnityEngine.Object.Instantiate(GUI.skin);
             skin.hideFlags = HideFlags.HideAndDontSave;
+            builtZh = L.Zh;
             GameFont = FindGameFont();
+            if (builtZh && !CanDrawChinese(GameFont))
+            {
+                // the game's Latin UI font has no Chinese glyphs: use a Chinese Windows font
+                GameFont = ChineseOsFont() ?? GameFont;
+            }
             if (GameFont != null)
             {
                 skin.font = GameFont;
@@ -175,6 +183,96 @@ namespace DashboardAlarms
         {
             var content = new GUIContent(string.IsNullOrEmpty(label) ? "" : "  " + label, value ? CheckOn : CheckOff);
             return GUILayout.Button(content, Check, options) ? !value : value;
+        }
+
+        // ---------------------------------------------------------------- alert banner (shared look)
+
+        private static GUIStyle bannerBox, bannerLine, bannerTitle, bannerSnoozed;
+
+        /// <summary>White 14 pt wrapped text for banner lines.</summary>
+        public static GUIStyle BannerLine { get { EnsureBannerStyles(); return bannerLine; } }
+        /// <summary>White 15 pt bold banner title.</summary>
+        public static GUIStyle BannerTitle { get { EnsureBannerStyles(); return bannerTitle; } }
+        /// <summary>Dimmed italic banner line for snoozed entries.</summary>
+        public static GUIStyle BannerSnoozed { get { EnsureBannerStyles(); return bannerSnoozed; } }
+
+        private static void EnsureBannerStyles()
+        {
+            if (bannerBox != null && bannerBoxSkin == skin)
+            {
+                return;
+            }
+            bannerBoxSkin = skin;
+            GUISkin s = skin ?? GUI.skin;
+            bannerBox = new GUIStyle(s.box) { fontSize = 15, fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleLeft, wordWrap = true };
+            bannerBox.normal.textColor = Color.white;
+            bannerLine = new GUIStyle(s.label) { wordWrap = true, fontSize = 14 };
+            bannerLine.normal.textColor = Color.white;
+            bannerTitle = new GUIStyle(bannerLine) { fontSize = 15, fontStyle = FontStyle.Bold };
+            bannerSnoozed = new GUIStyle(bannerLine) { fontStyle = FontStyle.Italic };
+            bannerSnoozed.normal.textColor = new Color(1f, 1f, 1f, 0.6f);
+        }
+
+        private static GUISkin bannerBoxSkin;
+
+        /// <summary>
+        /// The alert banner panel used by all of the author's mods (Dashboard Alarms, Route Optimizer): a dark
+        /// game-style panel washed red with a red accent strip on the left, pulsing while something is going off,
+        /// steady and dimmer when everything is snoozed.
+        /// </summary>
+        public static void DrawBannerPanel(Rect r, bool alarming)
+        {
+            EnsureBannerStyles();
+            float pulse = alarming ? Mathf.Abs(Mathf.Sin(Time.realtimeSinceStartup * 4f)) : 0f;
+            Color oldBg = GUI.backgroundColor;
+            Color oldColor = GUI.color;
+            GUI.backgroundColor = alarming
+                ? Color.Lerp(new Color(0.24f, 0.05f, 0.07f, 0.95f), new Color(0.48f, 0.07f, 0.08f, 0.97f), pulse)
+                : new Color(0.16f, 0.09f, 0.11f, 0.93f);
+            GUI.Box(r, "", bannerBox);
+            GUI.backgroundColor = oldBg;
+            GUI.color = alarming
+                ? Color.Lerp(new Color(1f, 0.25f, 0.2f, 0.8f), new Color(1f, 0.45f, 0.35f, 1f), pulse)
+                : new Color(0.75f, 0.35f, 0.35f, 0.7f);
+            GUI.DrawTexture(new Rect(r.x, r.y, 4, r.height), Texture2D.whiteTexture);
+            GUI.color = oldColor;
+        }
+
+        private static bool builtZh;
+
+        private static bool CanDrawChinese(Font f)
+        {
+            if (f == null)
+            {
+                return false;
+            }
+            try
+            {
+                f.RequestCharactersInTexture("中文警报");
+                return f.HasCharacter('中') && f.HasCharacter('报');
+            }
+            catch
+            {
+                return false;
+            }
+        }
+
+        private static Font ChineseOsFont()
+        {
+            try
+            {
+                Font f = Font.CreateDynamicFontFromOSFont(new[] { "Microsoft YaHei UI", "Microsoft YaHei", "SimHei", "DengXian", "SimSun" }, 14);
+                if (f != null)
+                {
+                    Plugin.Log?.LogInfo("Alarm windows use a Chinese system font: " + string.Join(", ", f.fontNames ?? new string[0]));
+                }
+                return f;
+            }
+            catch (Exception e)
+            {
+                Plugin.Log?.LogWarning("Could not load a Chinese system font: " + e.Message);
+                return null;
+            }
         }
 
         /// <summary>The font most used by the game's UI (its own font), or null to keep the default.</summary>

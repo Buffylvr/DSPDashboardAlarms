@@ -1,3 +1,4 @@
+// Shared file: kept identical in Dashboard Alarms and Route Optimizer (only the namespace differs). Change both together.
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;

@@ -80,9 +80,12 @@ namespace DashboardAlarms
         }
 
         /// <summary>True when one of our text fields has keyboard focus.</summary>
-        public static bool Typing => (editing != null || listOpen) && GUIUtility.keyboardControl != 0;
+        public static bool Typing => ((editing != null || listOpen) && GUIUtility.keyboardControl != 0);
 
         private static float Scale => Mathf.Max(0.5f, Plugin.UiScale);
+
+        /// <summary>Bottom edge of the alarm banner in screen pixels, or 0 when it isn't shown.</summary>
+        internal static float BannerBottomPixels => AlarmManager.ShownCount > 0 && bannerRect.height > 0 ? bannerRect.yMax * Scale : 0f;
 
         public static void OpenEditor(StatPlan plan)
         {
@@ -178,35 +181,26 @@ namespace DashboardAlarms
                 }
                 else
                 {
-                    editorRect = GUILayout.Window(EditorWindowId, editorRect, DrawEditor, "Dashboard alarm");
+                    editorRect = GUILayout.Window(EditorWindowId, editorRect, DrawEditor, L.T("Dashboard alarm", "仪表盘警报"));
                 }
             }
             if (listOpen)
             {
-                listRect = GUILayout.Window(ListWindowId, listRect, DrawList, "Dashboard alarms");
+                listRect = GUILayout.Window(ListWindowId, listRect, DrawList, L.T("Dashboard alarms", "仪表盘警报"));
             }
         }
 
-        private static void EnsureStyles()
+        internal static void EnsureStyles()
         {
             if (bannerStyle != null)
             {
                 return;
             }
-            bannerStyle = new GUIStyle(GUI.skin.box)
-            {
-                fontSize = 15,
-                fontStyle = FontStyle.Bold,
-                alignment = TextAnchor.MiddleLeft,
-                wordWrap = true,
-            };
-            bannerStyle.normal.textColor = Color.white;
+            bannerStyle = new GUIStyle(GUI.skin.box); // marks the styles as built
             wrapLabel = new GUIStyle(GUI.skin.label) { wordWrap = true };
-            bannerLineStyle = new GUIStyle(GUI.skin.label) { wordWrap = true, fontSize = 14 };
-            bannerLineStyle.normal.textColor = Color.white;
-            bannerTitleStyle = new GUIStyle(bannerLineStyle) { fontSize = 15, fontStyle = FontStyle.Bold };
-            bannerSnoozedStyle = new GUIStyle(bannerLineStyle) { fontStyle = FontStyle.Italic };
-            bannerSnoozedStyle.normal.textColor = new Color(1f, 1f, 1f, 0.6f);
+            bannerLineStyle = GameSkin.BannerLine;
+            bannerTitleStyle = GameSkin.BannerTitle;
+            bannerSnoozedStyle = GameSkin.BannerSnoozed;
         }
 
         // ---------------------------------------------------------------- banner
@@ -242,8 +236,8 @@ namespace DashboardAlarms
                     {
                         continue;
                     }
-                    string mark = a.state == AlarmState.Snoozed ? $"(snoozed, {FormatDuration(AlarmManager.SnoozeSecondsLeft(a))} left)  " : "";
-                    lines.Add(new KeyValuePair<AlarmDefinition, string>(a, $"{mark}{AlarmManager.Describe(a)}  -  now {AlarmManager.FormatValue(a, a.lastValue)}"));
+                    string mark = a.state == AlarmState.Snoozed ? L.T($"(snoozed, {FormatDuration(AlarmManager.SnoozeSecondsLeft(a))} left)  ", $"（已暂停，剩余 {FormatDuration(AlarmManager.SnoozeSecondsLeft(a))}）  ") : "";
+                    lines.Add(new KeyValuePair<AlarmDefinition, string>(a, L.T($"{mark}{AlarmManager.Describe(a)}  -  now {AlarmManager.FormatValue(a, a.lastValue)}", $"{mark}{AlarmManager.Describe(a)}  -  当前 {AlarmManager.FormatValue(a, a.lastValue)}")));
                 }
             }
             float rowsH = 0;
@@ -264,36 +258,23 @@ namespace DashboardAlarms
             {
                 confirmRemove = null; // its alarm cleared or scrolled out: forget the question
             }
-            float headerH = button.CalcHeight(new GUIContent("List"), 60) + gap;
+            float headerH = button.CalcHeight(new GUIContent(L.T("List", "列表")), 60) + gap;
             float moreH = total > shown ? bannerLineStyle.CalcHeight(new GUIContent("x"), inner) : 0;
             float estimate = headerH + rowsH + moreH;
             // measured height from the last frame wins; the estimate only covers the very first frame
             float h = pad + (bannerContentH > 0 ? bannerContentH : estimate) + pad;
             bannerRect = new Rect((Screen.width / Scale - w) / 2, 70, w, h);
 
-            // flashing red while anything is alarming; steady and dimmer when everything is snoozed
-            // a dark game-style panel, washed red, with a bright red accent strip on the left that pulses
-            float pulse = alarming > 0 ? Mathf.Abs(Mathf.Sin(Time.realtimeSinceStartup * 4f)) : 0f;
-            Color oldBg = GUI.backgroundColor;
-            Color oldColor = GUI.color;
-            GUI.backgroundColor = alarming > 0
-                ? Color.Lerp(new Color(0.24f, 0.05f, 0.07f, 0.95f), new Color(0.48f, 0.07f, 0.08f, 0.97f), pulse)
-                : new Color(0.16f, 0.09f, 0.11f, 0.93f);
-            GUI.Box(bannerRect, "", bannerStyle);
-            GUI.backgroundColor = oldBg;
-            GUI.color = alarming > 0
-                ? Color.Lerp(new Color(1f, 0.25f, 0.2f, 0.8f), new Color(1f, 0.45f, 0.35f, 1f), pulse)
-                : new Color(0.75f, 0.35f, 0.35f, 0.7f);
-            GUI.DrawTexture(new Rect(bannerRect.x, bannerRect.y, 4, bannerRect.height), Texture2D.whiteTexture);
-            GUI.color = oldColor;
+            // the shared alert panel (same look as Route Optimizer's notice)
+            GameSkin.DrawBannerPanel(bannerRect, alarming > 0);
 
             // the layout area is taller than the panel so content is never clipped while the size catches up
             GUILayout.BeginArea(new Rect(bannerRect.x + pad, bannerRect.y + pad, inner, Mathf.Max(h, estimate + 2 * pad) + 400));
             GUILayout.BeginHorizontal();
-            string title = alarming > 0 ? $"{alarming} dashboard alarm{(alarming == 1 ? "" : "s")}" : "Dashboard alarms";
+            string title = alarming > 0 ? L.T($"{alarming} dashboard alarm{(alarming == 1 ? "" : "s")}", $"{alarming} 个仪表盘警报") : L.T("Dashboard alarms", "仪表盘警报");
             if (snoozed > 0)
             {
-                title += $" ({snoozed} snoozed)";
+                title += L.T($" ({snoozed} snoozed)", $"（{snoozed} 个已暂停）");
             }
             GUILayout.Label(title, bannerTitleStyle, GUILayout.ExpandWidth(true));
             // only useful with two or more alarms going off; with one it would just repeat that line's Snooze
@@ -301,7 +282,7 @@ namespace DashboardAlarms
             {
                 AlarmManager.SnoozeAllRaised();
             }
-            if (GUILayout.Button("List", GUILayout.Width(ButtonWidth(button, "List"))))
+            if (GUILayout.Button(L.T("List", "列表"), GUILayout.Width(ButtonWidth(button, L.T("List", "列表")))))
             {
                 ToggleList();
             }
@@ -371,7 +352,7 @@ namespace DashboardAlarms
             }
             if (total > shown)
             {
-                GUILayout.Label($"...and {total - shown} more (List shows all)", bannerLineStyle);
+                GUILayout.Label(L.T($"...and {total - shown} more (List shows all)", $"……还有 {total - shown} 个（列表中显示全部）"), bannerLineStyle);
             }
             // Measure where the content really ended (GUILayout adds margins the estimate can't see);
             // the next frame sizes the panel from this.
@@ -435,14 +416,15 @@ namespace DashboardAlarms
         }
 
         // Removing an alarm from the banner: a two-step "Remove..." -> "Delete alarm" / "Keep" so one stray click can't do it.
-        private const string RemoveAsk = "Remove...";
-        private const string RemoveYes = "Delete alarm";
-        private const string RemoveNo = "Keep";
+        private static string RemoveAsk => L.T("Remove...", "移除……");
+        private static string RemoveYes => L.T("Delete alarm", "删除警报");
+        private static string RemoveNo => L.T("Keep", "保留");
         private static AlarmDefinition confirmRemove;
 
         private static string RemoveQuestion(AlarmDefinition a) =>
-            $"Delete this alarm? It stops watching {AlarmManager.Describe(a)} and won't sound again. "
-            + "The chart stays on your dashboard. To be warned again later, add a new alarm from the chart's menu.";
+            L.T($"Delete this alarm? It stops watching {AlarmManager.Describe(a)} and won't sound again. "
+            + "The chart stays on your dashboard. To be warned again later, add a new alarm from the chart's menu.",
+            $"删除此警报？它将停止监视 {AlarmManager.Describe(a)}，且不会再响。图表仍保留在仪表盘上。以后如需提醒，请从图表菜单重新添加警报。");
 
         /// <summary>
         /// Width taken by a line's three buttons, including the margins GUILayout puts around every control
@@ -455,11 +437,11 @@ namespace DashboardAlarms
             return buttons + margins + 3 * 6 + 4; // 3 spaces (label|snooze|edit|remove) + a little slack
         }
 
-        private const string EditLabel = "Edit";
-        private const string SnoozeAllLabel = "Snooze all";
+        private static string EditLabel => L.T("Edit", "编辑");
+        private static string SnoozeAllLabel => L.T("Snooze all", "全部暂停");
 
         /// <summary>The one button on a banner line: Snooze while alarming, Unsnooze while snoozed.</summary>
-        private static string RowAction(AlarmDefinition a) => a.state == AlarmState.Snoozed ? "Unsnooze" : SnoozeLabel(a);
+        private static string RowAction(AlarmDefinition a) => a.state == AlarmState.Snoozed ? L.T("Unsnooze", "取消暂停") : SnoozeLabel(a);
 
         private static GUIStyle LineStyle(AlarmDefinition a) => a.state == AlarmState.Snoozed ? bannerSnoozedStyle : bannerLineStyle;
 
@@ -469,7 +451,7 @@ namespace DashboardAlarms
             return s >= 60 ? $"{s / 60}:{s % 60:00}" : $"{s}s";
         }
 
-        private static string SnoozeLabel(AlarmDefinition a) => $"Snooze {a.snoozeMinutes:0.#} min";
+        private static string SnoozeLabel(AlarmDefinition a) => L.T($"Snooze {a.snoozeMinutes:0.#} min", $"暂停 {a.snoozeMinutes:0.#} 分钟");
 
         private static float ButtonWidth(GUIStyle style, string text) => style.CalcSize(new GUIContent(text)).x + 12;
 
@@ -481,8 +463,8 @@ namespace DashboardAlarms
             StatPlan plan = AlarmManager.ResolvePlan(GameMain.data, a);
             if (plan == null)
             {
-                GUILayout.Label("This chart no longer exists.");
-                if (GUILayout.Button("Close"))
+                GUILayout.Label(L.T("This chart no longer exists.", "此图表已不存在。"));
+                if (GUILayout.Button(L.T("Close", "关闭")))
                 {
                     CloseEditor(true);
                 }
@@ -490,14 +472,14 @@ namespace DashboardAlarms
                 return;
             }
 
-            Note($"Chart: {plan.displayName}  -  {StatReader.ItemName(a.itemId)}, {StatReader.AreaName(GameMain.data, a.astroFilter)}", wrapLabel);
+            Note(L.T("Chart: ", "图表：") + $"{plan.displayName}  -  {StatReader.ItemName(a.itemId)}, {StatReader.AreaName(GameMain.data, a.astroFilter)}", wrapLabel);
             GUILayout.Space(4);
 
-            a.enabled = GameSkin.Toggle(a.enabled, "Alarm enabled");
+            a.enabled = GameSkin.Toggle(a.enabled, L.T("Alarm enabled", "启用警报"));
             GUILayout.Space(4);
 
             // metric
-            GUILayout.Label("Watch", GameSkin.Header);
+            GUILayout.Label(L.T("Watch", "监视"), GameSkin.Header);
             if (plan is AstroItemProductionStatPlan pp)
             {
                 int current = Array.IndexOf(RateMetrics, a.metric);
@@ -512,30 +494,30 @@ namespace DashboardAlarms
                     }
                 }
                 string window = StatReader.RateWindowName(pp);
-                string note = pp.timeLevel == 5 ? " (the chart is set to totals, so the alarm uses 1 minute)" : "";
+                string note = pp.timeLevel == 5 ? L.T(" (the chart is set to totals, so the alarm uses 1 minute)", "（图表设为总计，因此警报使用 1 分钟）") : "";
                 switch (a.metric)
                 {
                     case AlarmMetric.MaxProduction:
-                        Note("The most this area's powered machines can make per minute, counting proliferator: the game's reference rate.", GameSkin.DimLabel);
+                        Note(L.T("The most this area's powered machines can make per minute, counting proliferator: the game's reference rate.", "该区域通电设备每分钟最多能生产的数量（计入增产剂）：即游戏的参考速率。"), GameSkin.DimLabel);
                         break;
                     case AlarmMetric.UsePercent:
-                        Note($"Consumption ({window} average{note}) as a % of max production. 90 means you are using 90% of what your machines can make.", GameSkin.DimLabel);
+                        Note(L.T($"Consumption ({window} average{note}) as a % of max production. 90 means you are using 90% of what your machines can make.", $"消耗（{window}平均{note}）占最大产能的百分比。90 表示你使用了设备产能的 90%。"), GameSkin.DimLabel);
                         break;
                     default:
-                        Note($"Uses the chart's {window} average{note}, the same number the chart shows.", GameSkin.DimLabel);
+                        Note(L.T($"Uses the chart's {window} average{note}, the same number the chart shows.", $"使用图表的{window}平均值{note}，与图表显示的数字相同。"), GameSkin.DimLabel);
                         break;
                 }
             }
             else
             {
                 a.metric = AlarmMetric.Stock;
-                GUILayout.Label("  Stock (total items in storage, as the chart shows)");
+                GUILayout.Label(L.T("  Stock (total items in storage, as the chart shows)", "  库存（仓储中的物品总数，与图表一致）"));
             }
             GUILayout.Space(4);
 
             // trigger
-            GUILayout.Label("Trigger", GameSkin.Header);
-            var trigger = (AlarmTrigger)Choice((int)a.trigger, new[] { "Below", "Above", "% drop from average" }, 3);
+            GUILayout.Label(L.T("Trigger", "触发条件"), GameSkin.Header);
+            var trigger = (AlarmTrigger)Choice((int)a.trigger, new[] { L.T("Below", "低于"), L.T("Above", "高于"), L.T("% drop from average", "低于平均值 %") }, 3);
             if (trigger != a.trigger)
             {
                 a.trigger = trigger;
@@ -543,11 +525,11 @@ namespace DashboardAlarms
             }
             if (a.trigger == AlarmTrigger.DropPercent)
             {
-                Row("Drop %", ref dropText, v => a.dropPercent = Math.Max(0.1, Math.Min(100, v)));
-                Row("Average over (minutes)", ref averageText, v => a.averageMinutes = (float)Math.Max(0.5, v));
+                Row(L.T("Drop %", "下降 %"), ref dropText, v => a.dropPercent = Math.Max(0.1, Math.Min(100, v)));
+                Row(L.T("Average over (minutes)", "平均时长（分钟）"), ref averageText, v => a.averageMinutes = (float)Math.Max(0.5, v));
                 GUILayout.BeginHorizontal();
-                GUILayout.Label("The average freezes while a drop is in progress.", GameSkin.DimLabel);
-                if (GUILayout.Button("Reset average", GUILayout.Width(ButtonWidth(GUI.skin.button, "Reset average"))))
+                GUILayout.Label(L.T("The average freezes while a drop is in progress.", "下降期间平均值保持不变。"), GameSkin.DimLabel);
+                if (GUILayout.Button(L.T("Reset average", "重置平均值"), GUILayout.Width(ButtonWidth(GUI.skin.button, L.T("Reset average", "重置平均值")))))
                 {
                     // accept the current level as the new normal
                     a.history.Clear();
@@ -558,18 +540,18 @@ namespace DashboardAlarms
             }
             else
             {
-                string thresholdLabel = a.metric == AlarmMetric.Stock ? "Threshold (items)"
-                    : a.metric == AlarmMetric.UsePercent ? "Threshold (%)" : "Threshold (per minute)";
+                string thresholdLabel = a.metric == AlarmMetric.Stock ? L.T("Threshold (items)", "阈值（个）")
+                    : a.metric == AlarmMetric.UsePercent ? L.T("Threshold (%)", "阈值（%）") : L.T("Threshold (per minute)", "阈值（每分钟）");
                 Row(thresholdLabel, ref thresholdText, v => a.threshold = v);
             }
-            Row("Hold time (seconds)", ref holdText, v => a.holdSeconds = (float)Math.Max(0, v));
+            Row(L.T("Hold time (seconds)", "持续时间（秒）"), ref holdText, v => a.holdSeconds = (float)Math.Max(0, v));
             GUILayout.Space(4);
 
             // alarm
-            a.playSound = GameSkin.Toggle(a.playSound, "Play sound");
+            a.playSound = GameSkin.Toggle(a.playSound, L.T("Play sound", "播放声音"));
             if (a.playSound)
             {
-                Note("Sounds (pick one or more; they play together)", GameSkin.DimLabel);
+                Note(L.T("Sounds (pick one or more; they play together)", "声音（可选一个或多个，会同时播放）"), GameSkin.DimLabel);
                 int n = Sounds.Options.GetLength(0);
                 for (int i = 0; i < n; i++)
                 {
@@ -579,7 +561,7 @@ namespace DashboardAlarms
                     }
                     string sound = Sounds.Options[i, 0];
                     bool on = a.sounds.Contains(sound);
-                    if (ChoiceButton(on, Sounds.Options[i, 1]))
+                    if (ChoiceButton(on, Sounds.Label(i)))
                     {
                         if (on)
                         {
@@ -600,46 +582,46 @@ namespace DashboardAlarms
                 GUILayout.BeginHorizontal();
                 if (a.sounds.Count == 0)
                 {
-                    GUILayout.Label("No sound picked: the alarm will be silent.", GameSkin.DimLabel);
+                    GUILayout.Label(L.T("No sound picked: the alarm will be silent.", "未选择声音：警报将静音。"), GameSkin.DimLabel);
                 }
                 GUILayout.FlexibleSpace();
                 GUI.enabled = a.sounds.Count > 0;
-                if (GUILayout.Button("Test", GUILayout.Width(60)))
+                if (GUILayout.Button(L.T("Test", "试听"), GUILayout.Width(60)))
                 {
                     AlarmManager.PlaySounds(a.sounds, diagnose: true);
                 }
                 GUI.enabled = true;
                 GUILayout.EndHorizontal();
-                Row("Repeat sound every (s, 0 = once)", ref repeatText, v => a.repeatSoundSeconds = (float)Math.Max(0, v));
+                Row(L.T("Repeat sound every (s, 0 = once)", "重复播放间隔（秒，0 = 一次）"), ref repeatText, v => a.repeatSoundSeconds = (float)Math.Max(0, v));
             }
-            Row("Snooze length (minutes)", ref snoozeText, v => a.snoozeMinutes = (float)Math.Max(0.1, v));
+            Row(L.T("Snooze length (minutes)", "暂停时长（分钟）"), ref snoozeText, v => a.snoozeMinutes = (float)Math.Max(0.1, v));
 
             GUILayout.Space(6);
-            string avg = a.trigger == AlarmTrigger.DropPercent ? $"   average {AlarmManager.FormatValue(a, a.lastAverage)}" : "";
-            string max = a.metric == AlarmMetric.UsePercent && a.hasMax ? $"   (max production {AlarmManager.Format(a.lastMax)}/min)" : "";
+            string avg = a.trigger == AlarmTrigger.DropPercent ? L.T("   average ", "   平均 ") + AlarmManager.FormatValue(a, a.lastAverage) : "";
+            string max = a.metric == AlarmMetric.UsePercent && a.hasMax ? L.T($"   (max production {AlarmManager.Format(a.lastMax)}/min)", $"   （最大产能 {AlarmManager.Format(a.lastMax)}/分钟）") : "";
             if (Metrics.NeedsRecount(a.metric) && !a.hasValue)
             {
-                Note("Now: waiting for the game to count machines and storage (a few seconds)...", GameSkin.DimLabel);
+                Note(L.T("Now: waiting for the game to count machines and storage (a few seconds)...", "当前：等待游戏统计设备和仓储（几秒钟）……"), GameSkin.DimLabel);
             }
             else
             {
-                Note($"Now: {AlarmManager.FormatValue(a, a.lastValue)}{max}{avg}   state: {a.state}", wrapLabel);
+                Note(L.T($"Now: {AlarmManager.FormatValue(a, a.lastValue)}{max}{avg}   state: {Metrics.StateName(a.state)}", $"当前：{AlarmManager.FormatValue(a, a.lastValue)}{max}{avg}   状态：{Metrics.StateName(a.state)}"), wrapLabel);
             }
 
             GUILayout.Space(6);
             GUILayout.BeginHorizontal();
-            if (GUILayout.Button(editingIsNew ? "Create" : "Done"))
+            if (GUILayout.Button(editingIsNew ? L.T("Create", "创建") : L.T("Done", "完成")))
             {
                 a.isDraft = false;
                 a.ResetRuntimeTimersOnly();
                 CloseEditor(false);
             }
-            if (!editingIsNew && GUILayout.Button("Delete alarm"))
+            if (!editingIsNew && GUILayout.Button(L.T("Delete alarm", "删除警报")))
             {
                 AlarmManager.Remove(a);
                 CloseEditor(false);
             }
-            if (GUILayout.Button(editingIsNew ? "Cancel" : "Close"))
+            if (GUILayout.Button(editingIsNew ? L.T("Cancel", "取消") : L.T("Close", "关闭")))
             {
                 CloseEditor(true);
             }
@@ -654,10 +636,10 @@ namespace DashboardAlarms
             AlarmMetric.MaxProduction, AlarmMetric.UsePercent,
         };
 
-        private static readonly string[] RateMetricLabels =
+        private static string[] RateMetricLabels => new[]
         {
-            "Production/min", "Consumption/min", "Net/min",
-            "Max production/min", "Use % of max",
+            L.T("Production/min", "产量/分钟"), L.T("Consumption/min", "消耗/分钟"), L.T("Net/min", "净产量/分钟"),
+            L.T("Max production/min", "最大产能/分钟"), L.T("Use % of max", "占最大产能 %"),
         };
 
         private static int SoundIndex(string sound)
@@ -743,10 +725,27 @@ namespace DashboardAlarms
 
         private static void DrawList(int id)
         {
-            listScroll = GUILayout.BeginScrollView(listScroll, GUILayout.Height(280));
+            listScroll = DrawAlarmRows(listScroll, 280);
+            GUILayout.BeginHorizontal();
+            if (RouteOptimizerLink.Present && GUILayout.Button(L.T("Route Optimizer", "航线优化器")))
+            {
+                RouteOptimizerLink.ToggleWindow();
+            }
+            if (GUILayout.Button(L.T("Close", "关闭")))
+            {
+                listOpen = false;
+            }
+            GUILayout.EndHorizontal();
+            GUI.DragWindow();
+        }
+
+        /// <summary>The dashboard alarm rows (toggle, state, value, snooze, edit, delete); also shown as a tab of Route Optimizer (via Api).</summary>
+        internal static Vector2 DrawAlarmRows(Vector2 scroll, float height)
+        {
+            scroll = GUILayout.BeginScrollView(scroll, GUILayout.Height(height));
             if (AlarmManager.Alarms.Count == 0)
             {
-                GUILayout.Label("No alarms yet. Open the Dashboard, click a production or storage chart's menu button, and choose \"Add alarm...\".", GameSkin.DimLabel);
+                GUILayout.Label(L.T("No alarms yet. Open the Dashboard, click a production or storage chart's menu button, and choose \"Add alarm...\".", "还没有警报。打开仪表盘，点击生产或仓储图表的菜单按钮，选择“添加警报……”。"), GameSkin.DimLabel);
             }
             AlarmDefinition remove = null;
             foreach (AlarmDefinition a in AlarmManager.Alarms)
@@ -758,16 +757,16 @@ namespace DashboardAlarms
                     a.enabled = en;
                     a.ResetRuntimeTimersOnly();
                 }
-                GUILayout.Label($"[{a.state}] {AlarmManager.Describe(a)} - now {AlarmManager.FormatValue(a, a.lastValue)}", wrapLabel, GUILayout.ExpandWidth(true));
-                if (a.IsRaised && GUILayout.Button("Snooze", GUILayout.Width(ButtonWidth(GUI.skin.button, "Snooze"))))
+                GUILayout.Label(L.T($"[{Metrics.StateName(a.state)}] {AlarmManager.Describe(a)} - now {AlarmManager.FormatValue(a, a.lastValue)}", $"[{Metrics.StateName(a.state)}] {AlarmManager.Describe(a)} - 当前 {AlarmManager.FormatValue(a, a.lastValue)}"), wrapLabel, GUILayout.ExpandWidth(true));
+                if (a.IsRaised && GUILayout.Button(L.T("Snooze", "暂停"), GUILayout.Width(ButtonWidth(GUI.skin.button, L.T("Snooze", "暂停")))))
                 {
                     AlarmManager.Snooze(a, a.snoozeMinutes);
                 }
-                if (a.state == AlarmState.Snoozed && GUILayout.Button("Unsnooze", GUILayout.Width(ButtonWidth(GUI.skin.button, "Unsnooze"))))
+                if (a.state == AlarmState.Snoozed && GUILayout.Button(L.T("Unsnooze", "取消暂停"), GUILayout.Width(ButtonWidth(GUI.skin.button, L.T("Unsnooze", "取消暂停")))))
                 {
                     AlarmManager.Unsnooze(a);
                 }
-                if (GUILayout.Button("Edit", GUILayout.Width(ButtonWidth(GUI.skin.button, "Edit"))))
+                if (GUILayout.Button(L.T("Edit", "编辑"), GUILayout.Width(ButtonWidth(GUI.skin.button, L.T("Edit", "编辑")))))
                 {
                     StatPlan plan = AlarmManager.ResolvePlan(GameMain.data, a);
                     if (plan != null)
@@ -775,7 +774,7 @@ namespace DashboardAlarms
                         OpenEditor(plan);
                     }
                 }
-                if (GUILayout.Button("Delete", GUILayout.Width(ButtonWidth(GUI.skin.button, "Delete"))))
+                if (GUILayout.Button(L.T("Delete", "删除"), GUILayout.Width(ButtonWidth(GUI.skin.button, L.T("Delete", "删除")))))
                 {
                     remove = a;
                 }
@@ -790,11 +789,7 @@ namespace DashboardAlarms
                 AlarmManager.Remove(remove);
             }
             GUILayout.EndScrollView();
-            if (GUILayout.Button("Close"))
-            {
-                listOpen = false;
-            }
-            GUI.DragWindow();
+            return scroll;
         }
     }
 }

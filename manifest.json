@@ -1,8 +1,8 @@
 {
   "name": "DashboardAlarms",
-  "version_number": "1.0.1",
+  "version_number": "1.1.0",
   "website_url": "https://github.com/Buffylvr/DSPDashboardAlarms",
-  "description": "Alarms for Dashboard charts: watch production, consumption, max production, use % of max or stock; alarm above/below a value or on a % drop, with chart flash, banner, game sounds (even with sound off) and snooze.",
+  "description": "Alarms for Dashboard charts: watch production, consumption, max production, use % of max or stock, with a flashing chart border, an on-screen banner and sound. Ctrl+Shift+A lists all alarms.",
   "dependencies": [
     "xiaoye97-BepInEx-5.4.17",
     "CommonAPI-DSPModSave-1.2.2"
