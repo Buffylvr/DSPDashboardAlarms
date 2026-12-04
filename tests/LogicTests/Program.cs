@@ -269,7 +269,9 @@ internal static class Program
                     continue;
                 }
                 var info = ((HarmonyLib.HarmonyPatch)attrs[0]).info;
-                var target = HarmonyLib.AccessTools.Method(info.declaringType, info.methodName);
+                var target = info.methodType == HarmonyLib.MethodType.Getter
+                    ? HarmonyLib.AccessTools.PropertyGetter(info.declaringType, info.methodName)
+                    : HarmonyLib.AccessTools.Method(info.declaringType, info.methodName);
                 bool ok = target != null && target.DeclaringType == info.declaringType;
                 string detail = target == null ? "NOT FOUND" : $"{target.DeclaringType.Name}.{target.Name}({string.Join(", ", Array.ConvertAll(target.GetParameters(), p => p.ParameterType.Name + " " + p.Name))})";
                 // injected args (other than __instance) must match an original parameter name

@@ -1,4 +1,5 @@
 using System;
+using System.Globalization;
 using System.IO;
 using BepInEx;
 using BepInEx.Configuration;
@@ -16,7 +17,7 @@ namespace DashboardAlarms
     {
         public const string Guid = "buffylvr.dsp.dashboardalarms";
         public const string Name = "Dashboard Alarms";
-        public const string Version = "1.1.0";
+        public const string Version = "1.2.0";
         private const string ZhNote = "\n（中文由 AI 语言模型生成，作者不懂中文。）";
 
         internal static ManualLogSource Log;
@@ -27,6 +28,7 @@ namespace DashboardAlarms
         private ConfigEntry<int> alarmVolumePercent;
         private ConfigEntry<bool> playWithSoundOff;
         private ConfigEntry<float> uiScale;
+        private ConfigEntry<string> bannerPosition;
 
         private static Plugin instance;
 
@@ -78,6 +80,10 @@ namespace DashboardAlarms
                 + "Also shown as a checkbox in the game's Settings > Audio tab.\n"
                 + "true：即使游戏主音量或音效音量调低或关闭，警报仍按 AlarmVolumePercent 播放。false：警报跟随游戏 主音量 x 音效音量（音效关闭时静音）。也显示为游戏 设置 > 音频 中的复选框。" + ZhNote);
             uiScale = Config.Bind("UI", "Scale", 1f, "Scale of the alarm windows and banner.\n警报窗口和横幅的缩放比例。" + ZhNote);
+            bannerPosition = Config.Bind("UI", "BannerPosition", "",
+                "Where the alarm banner sits: its centre across and its top down the screen, as fractions (0 to 1). "
+                + "Set by dragging the banner in game; double-click the banner to put it back. Empty: top centre.\n"
+                + "警报横幅的位置：其水平中心与顶部在屏幕上的比例（0 到 1）。在游戏中拖动横幅即可设置；双击横幅可恢复默认。留空：屏幕顶部居中。" + ZhNote);
             listHotkey = Config.Bind("UI", "AlarmListHotkey", new KeyboardShortcut(KeyCode.A, KeyCode.LeftControl, KeyCode.LeftShift),
                 "Opens/closes the list of all dashboard alarms.\n打开/关闭所有仪表盘警报的列表。" + ZhNote);
             ApplyConfig();
@@ -96,6 +102,27 @@ namespace DashboardAlarms
             AlarmManager.AlarmVolume = Mathf.Clamp(alarmVolumePercent.Value, 0, 100) / 100f;
             PlayWithSoundOff = playWithSoundOff.Value;
             UiScale = Mathf.Clamp(uiScale.Value, 0.5f, 3f);
+            AlarmWindow.BannerFx = AlarmWindow.BannerFy = float.NaN;
+            string[] xy = (bannerPosition.Value ?? "").Split(',');
+            if (xy.Length == 2
+                && float.TryParse(xy[0].Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out float fx)
+                && float.TryParse(xy[1].Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out float fy))
+            {
+                AlarmWindow.BannerFx = Mathf.Clamp01(fx);
+                AlarmWindow.BannerFy = Mathf.Clamp01(fy);
+            }
+        }
+
+        /// <summary>The dragged banner position (NaN, NaN = automatic): saved to the config file.</summary>
+        internal static void SaveBannerPosition(float fx, float fy)
+        {
+            AlarmWindow.BannerFx = fx;
+            AlarmWindow.BannerFy = fy;
+            string v = float.IsNaN(fx) || float.IsNaN(fy) ? "" : string.Format(CultureInfo.InvariantCulture, "{0:0.####},{1:0.####}", fx, fy);
+            if (instance != null && instance.bannerPosition.Value != v)
+            {
+                instance.bannerPosition.Value = v;
+            }
         }
 
         private void OnDestroy()

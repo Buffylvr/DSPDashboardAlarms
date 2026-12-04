@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.2.0
+- Snooze takes an alarm off the banner entirely (the banner disappears when every alarm is snoozed). Snoozed
+  alarms stay in the alarm list with their countdown and Unsnooze.
+- Scrolling the mouse wheel over the window no longer zooms the game camera behind it.
+- The alarm banner can be dragged anywhere on screen; the spot is saved and kept from game to game.
+  Double-click it to put it back at the top centre (`UI.BannerPosition`).
+
 ## 1.1.0
 - **Simplified Chinese** UI, chart menu, Settings > Audio options and config descriptions, following the game's
   language (with a Chinese system font when the game's font has no Chinese glyphs). The Chinese text was

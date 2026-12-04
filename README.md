@@ -102,13 +102,16 @@ fires. Number fields accept `300000`, `300,000`, `300k`, `1.5M` and `2G`.
 
 Each banner line has three buttons:
 
-- **Snooze**: silences that alarm for its snooze length. It stays in the banner, dimmed, with a
-  countdown.
+- **Snooze**: silences that alarm for its snooze length and takes it off the banner. When every
+  alarm is snoozed, the banner disappears. Snoozed alarms stay in the alarm list with a countdown.
   - If the value recovers during the snooze, the alarm clears.
   - If it's still bad when the snooze ends, the alarm sounds again.
-  - **Unsnooze** ends the snooze early.
+  - **Unsnooze** in the alarm list (Left Ctrl + Left Shift + A) ends the snooze early.
 - **Edit**: opens the alarm's settings.
 - **Remove...**: deletes the alarm after you confirm. The chart stays on your Dashboard.
+
+**Moving the banner:** drag it by its body to anywhere on screen. The spot is saved and kept from game to game.
+Double-click the banner to put it back at the top centre.
 
 **Snooze all** appears when two or more alarms are going off. **List** opens the alarm list.
 
@@ -129,6 +132,7 @@ Other options are in `BepInEx/config/buffylvr.dsp.dashboardalarms.cfg`:
 | `Sound.AlarmVolumePercent` | 50 | Alarm volume, the same as the Settings slider. |
 | `Sound.PlayWithSoundOff` | true | The same as the Settings checkbox. |
 | `UI.Scale` | 1 | Size of the alarm windows and banner. |
+| `UI.BannerPosition` | (empty) | Where you dragged the banner. Empty: top centre. |
 | `UI.AlarmListHotkey` | Left Ctrl + Left Shift + A | Opens and closes the alarm list. |
 
 ## Notes
@@ -156,6 +160,8 @@ Report bugs and ideas at <https://github.com/Buffylvr/DSPDashboardAlarms/issues>
 - 可监视：产量、消耗、净产量、最大产能、占最大产能 %、库存。
 - 触发条件：高于、低于某个数值，或低于近期平均值一定百分比；可设置持续时间，避免短暂波动触发。
 - 警报时：图表边框闪烁、屏幕顶部横幅、游戏自带音效（可在音效关闭时仍播放）。可暂停一段时间，但没有永久静音。
+- 暂停后该警报会从横幅中移除；所有警报都暂停时横幅完全消失。已暂停的警报仍在警报列表中显示倒计时，可在列表中取消暂停。
+- 横幅可用鼠标拖动到屏幕任意位置，位置会保存并在之后的游戏中保留；双击横幅可恢复到屏幕顶部居中。
 - **左 Ctrl + 左 Shift + A** 打开/关闭警报列表（右侧的 Ctrl 和 Shift 无效）。
 
 **与 Route Optimizer（航线优化器）配合使用：** 两个模组互不依赖，但设计为配合使用。Route Optimizer（Ctrl+Shift+I）

@@ -31,6 +31,11 @@ namespace DashboardAlarms
         private static Vector2 listScroll;
 
         private static Rect bannerRect;
+        // where the user dragged the banner: its centre x and top y as fractions of the screen; NaN = automatic (top
+        // centre). Saved in the config file, so it is kept from game to game.
+        internal static float BannerFx = float.NaN, BannerFy = float.NaN;
+        private static bool bannerDragging, bannerMoved;
+        private static Vector2 bannerGrab;
         private static GUIStyle bannerStyle;
         private static GUIStyle wrapLabel;
         private static GUIStyle bannerLineStyle;
@@ -49,7 +54,7 @@ namespace DashboardAlarms
                 m /= s;
                 return (editing != null && editorRect.Contains(m))
                     || (listOpen && listRect.Contains(m))
-                    || (AlarmManager.ShownCount > 0 && bannerRect.Contains(m));
+                    || (AlarmManager.RaisedCount > 0 && bannerRect.Contains(m));
             }
         }
 
@@ -72,7 +77,7 @@ namespace DashboardAlarms
             {
                 activeRects.Add(listRect);
             }
-            if (AlarmManager.ShownCount > 0 && bannerRect.width > 0)
+            if (AlarmManager.RaisedCount > 0 && bannerRect.width > 0)
             {
                 activeRects.Add(bannerRect);
             }
@@ -85,7 +90,8 @@ namespace DashboardAlarms
         private static float Scale => Mathf.Max(0.5f, Plugin.UiScale);
 
         /// <summary>Bottom edge of the alarm banner in screen pixels, or 0 when it isn't shown.</summary>
-        internal static float BannerBottomPixels => AlarmManager.ShownCount > 0 && bannerRect.height > 0 ? bannerRect.yMax * Scale : 0f;
+        // Route Optimizer puts its notice below the banner only while the banner is in its automatic place
+        internal static float BannerBottomPixels => AlarmManager.RaisedCount > 0 && bannerRect.height > 0 && float.IsNaN(BannerFx) ? bannerRect.yMax * Scale : 0f;
 
         public static void OpenEditor(StatPlan plan)
         {
@@ -207,15 +213,17 @@ namespace DashboardAlarms
 
         private static void DrawBanner()
         {
-            int total = AlarmManager.ShownCount;
+            // snoozed alarms leave the banner entirely (they stay in the list, Ctrl+Shift+A, with Unsnooze)
+            int total = AlarmManager.RaisedCount;
             if (total == 0)
             {
                 bannerRect = Rect.zero;
+                bannerDragging = false;
                 bannerContentH = 0; // start from the estimate next time it appears
                 return;
             }
             int alarming = AlarmManager.RaisedCount;
-            int snoozed = total - alarming;
+            int snoozed = AlarmManager.ShownCount - alarming; // only mentioned in the title
 
             // Size everything from the real text so nothing is cut off at any UI scale or font.
             const float pad = 8;
@@ -227,7 +235,7 @@ namespace DashboardAlarms
             // alarming first, then snoozed; at most 5 lines
             int shown = Math.Min(total, 5);
             var lines = new List<KeyValuePair<AlarmDefinition, string>>();
-            for (int pass = 0; pass < 2; pass++)
+            for (int pass = 0; pass < 1; pass++)
             {
                 foreach (AlarmDefinition a in AlarmManager.Alarms)
                 {
@@ -263,7 +271,11 @@ namespace DashboardAlarms
             float estimate = headerH + rowsH + moreH;
             // measured height from the last frame wins; the estimate only covers the very first frame
             float h = pad + (bannerContentH > 0 ? bannerContentH : estimate) + pad;
-            bannerRect = new Rect((Screen.width / Scale - w) / 2, 70, w, h);
+            float sw = Screen.width / Scale, sh = Screen.height / Scale;
+            bool placedByUser = !float.IsNaN(BannerFx) && !float.IsNaN(BannerFy);
+            float bx = placedByUser ? BannerFx * sw - w / 2 : (sw - w) / 2;
+            float by = placedByUser ? BannerFy * sh : 70;
+            bannerRect = new Rect(Mathf.Clamp(bx, 0, Mathf.Max(0, sw - w)), Mathf.Clamp(by, 0, Mathf.Max(0, sh - h)), w, h);
 
             // the shared alert panel (same look as Route Optimizer's notice)
             GameSkin.DrawBannerPanel(bannerRect, alarming > 0);
@@ -362,6 +374,50 @@ namespace DashboardAlarms
                 bannerContentH = GUILayoutUtility.GetLastRect().yMax;
             }
             GUILayout.EndArea();
+            DragBanner(sw, sh);
+        }
+
+        /// <summary>
+        /// Drag the banner anywhere on screen by its body (the buttons still click); the spot is saved to the config.
+        /// Double-click it to put it back in its automatic place.
+        /// </summary>
+        private static void DragBanner(float sw, float sh)
+        {
+            Event e = Event.current;
+            if (e.type == EventType.MouseDown && e.button == 0 && bannerRect.Contains(e.mousePosition))
+            {
+                if (e.clickCount == 2)
+                {
+                    bannerDragging = false;
+                    Plugin.SaveBannerPosition(float.NaN, float.NaN);
+                }
+                else
+                {
+                    bannerDragging = true;
+                    bannerMoved = false;
+                    bannerGrab = e.mousePosition - bannerRect.position;
+                }
+                e.Use();
+            }
+            else if (bannerDragging && e.type == EventType.MouseDrag)
+            {
+                Vector2 pos = e.mousePosition - bannerGrab;
+                pos.x = Mathf.Clamp(pos.x, 0, Mathf.Max(0, sw - bannerRect.width));
+                pos.y = Mathf.Clamp(pos.y, 0, Mathf.Max(0, sh - bannerRect.height));
+                BannerFx = (pos.x + bannerRect.width / 2) / sw;
+                BannerFy = pos.y / sh;
+                bannerMoved = true;
+                e.Use();
+            }
+            else if (bannerDragging && e.rawType == EventType.MouseUp)
+            {
+                bannerDragging = false;
+                if (bannerMoved)
+                {
+                    Plugin.SaveBannerPosition(BannerFx, BannerFy);
+                }
+                e.Use();
+            }
         }
 
         /// <summary>Height of the banner's content as last drawn (0 until the first repaint).</summary>
