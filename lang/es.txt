@@ -1,0 +1,245 @@
+# Dashboard Alarms - español. Traducido por un modelo de lenguaje de IA, lo mejor posible. Se agradecen correcciones.
+
+en: {0:0.#}% below {1:0.#}-min average
+tr: {0:0.#}% por debajo de la media de {1:0.#} min
+
+en: /min
+tr: /min
+
+en: Normal
+tr: Normal
+
+en: Pending
+tr: Pendiente
+
+en: Alarming
+tr: En alarma
+
+en: Snoozed
+tr: Pospuesta
+
+en: production
+tr: producción
+
+en: consumption
+tr: consumo
+
+en: net
+tr: neto
+
+en: stock
+tr: existencias
+
+en: max production
+tr: producción máx.
+
+en: use % of max production
+tr: % usado de la producción máx.
+
+en: Dashboard alarm
+tr: Alarma del panel
+
+en: Dashboard alarms
+tr: Alarmas del panel
+
+en: (snoozed, {0} left)  
+tr: (pospuesta, quedan {0})  
+
+en: {0}{1}  -  now {2}
+tr: {0}{1}  -  ahora {2}
+
+en: List
+tr: Lista
+
+en: {0} dashboard alarm{1}
+tr: Alarmas del panel: {0}
+
+en:  ({0} snoozed)
+tr:  ({0} pospuestas)
+
+en: ...and {0} more (List shows all)
+tr: ...y {0} más (la lista las muestra todas)
+
+en: Remove...
+tr: Quitar...
+
+en: Delete alarm
+tr: Borrar alarma
+
+en: Keep
+tr: Conservar
+
+en: Delete this alarm? It stops watching {0} and won't sound again. The chart stays on your dashboard. To be warned again later, add a new alarm from the chart's menu.
+tr: ¿Borrar esta alarma? Dejará de vigilar {0} y no volverá a sonar. El gráfico sigue en tu panel. Para recibir avisos más adelante, añade una alarma nueva desde el menú del gráfico.
+
+en: Edit
+tr: Editar
+
+en: Snooze all
+tr: Posponer todas
+
+en: Unsnooze
+tr: Reactivar
+
+en: Snooze {0:0.#} min
+tr: Posponer {0:0.#} min
+
+en: This chart no longer exists.
+tr: Este gráfico ya no existe.
+
+en: Close
+tr: Cerrar
+
+en: Chart: 
+tr: Gráfico: 
+
+en: Alarm enabled
+tr: Alarma activada
+
+en: Watch
+tr: Vigilar
+
+en:  (the chart is set to totals, so the alarm uses 1 minute)
+tr:  (el gráfico muestra totales, así que la alarma usa 1 minuto)
+
+en: The most this area's powered machines can make per minute, counting proliferator: the game's reference rate.
+tr: Lo máximo que las máquinas con energía de esta zona pueden fabricar por minuto, contando el proliferador: el valor de referencia del juego.
+
+en: Consumption ({0} average{1}) as a % of max production. 90 means you are using 90% of what your machines can make.
+tr: Consumo (media {0}{1}) como % de la producción máx. 90 significa que usas el 90 % de lo que tus máquinas pueden fabricar.
+
+en: Uses the chart's {0} average{1}, the same number the chart shows.
+tr: Usa la media {0}{1} del gráfico, el mismo número que muestra el gráfico.
+
+en:   Stock (total items in storage, as the chart shows)
+tr:   Existencias (total de objetos almacenados, como en el gráfico)
+
+en: Trigger
+tr: Disparo
+
+en: Below
+tr: Por debajo
+
+en: Above
+tr: Por encima
+
+en: % drop from average
+tr: % de caída respecto a la media
+
+en: Drop %
+tr: Caída %
+
+en: Average over (minutes)
+tr: Media sobre (minutos)
+
+en: The average freezes while a drop is in progress.
+tr: La media se congela mientras dura una caída.
+
+en: Reset average
+tr: Reiniciar media
+
+en: Threshold (items)
+tr: Umbral (objetos)
+
+en: Threshold (%)
+tr: Umbral (%)
+
+en: Threshold (per minute)
+tr: Umbral (por minuto)
+
+en: Hold time (seconds)
+tr: Tiempo de espera (segundos)
+
+en: Play sound
+tr: Reproducir sonido
+
+en: Sounds (pick one or more; they play together)
+tr: Sonidos (elige uno o varios; suenan juntos)
+
+en: No sound picked: the alarm will be silent.
+tr: Ningún sonido elegido: la alarma será silenciosa.
+
+en: Test
+tr: Probar
+
+en: Repeat sound every (s, 0 = once)
+tr: Repetir sonido cada (s, 0 = una vez)
+
+en: Snooze length (minutes)
+tr: Duración de la pausa (minutos)
+
+en:    average 
+tr:    media 
+
+en:    (max production {0}/min)
+tr:    (producción máx. {0}/min)
+
+en: Now: waiting for the game to count machines and storage (a few seconds)...
+tr: Ahora: esperando a que el juego cuente máquinas y almacenes (unos segundos)...
+
+en: Now: {0}{1}{2}   state: {3}
+tr: Ahora: {0}{1}{2}   estado: {3}
+
+en: Create
+tr: Crear
+
+en: Done
+tr: Hecho
+
+en: Cancel
+tr: Cancelar
+
+en: Production/min
+tr: Producción/min
+
+en: Consumption/min
+tr: Consumo/min
+
+en: Net/min
+tr: Neto/min
+
+en: Max production/min
+tr: Producción máx./min
+
+en: Use % of max
+tr: % usado del máx.
+
+en: Route Optimizer
+tr: Route Optimizer
+
+en: No alarms yet. Open the Dashboard, click a production or storage chart's menu button, and choose "Add alarm...".
+tr: Aún no hay alarmas. Abre el panel, pulsa el botón de menú de un gráfico de producción o almacenamiento y elige «Añadir alarma...».
+
+en: [{0}] {1} - now {2}
+tr: [{0}] {1} - ahora {2}
+
+en: Snooze
+tr: Posponer
+
+en: Delete
+tr: Borrar
+
+en: Dashboard alarms play with sound off
+tr: Las alarmas del panel suenan con el sonido apagado
+
+en: Dashboard alarm volume
+tr: Volumen de las alarmas del panel
+
+en: The two options above are added by the DashboardAlarms mod.
+tr: Las dos opciones de arriba las añade el mod DashboardAlarms.
+
+en: Add alarm...
+tr: Añadir alarma...
+
+en: Edit alarm...
+tr: Editar alarma...
+
+en: Edit alarm (off)...
+tr: Editar alarma (desactivada)...
+
+en: Cluster
+tr: Cúmulo
+
+en: Local planet
+tr: Planeta actual
+

@@ -1,0 +1,245 @@
+# Dashboard Alarms - 日本語。AI 言語モデルによる翻訳（ベストエフォート）。修正歓迎。
+
+en: {0:0.#}% below {1:0.#}-min average
+tr: {1:0.#} 分平均より {0:0.#}% 低い
+
+en: /min
+tr: /分
+
+en: Normal
+tr: 正常
+
+en: Pending
+tr: 保留中
+
+en: Alarming
+tr: 警報中
+
+en: Snoozed
+tr: スヌーズ中
+
+en: production
+tr: 生産
+
+en: consumption
+tr: 消費
+
+en: net
+tr: 差引
+
+en: stock
+tr: 在庫
+
+en: max production
+tr: 最大生産
+
+en: use % of max production
+tr: 最大生産に対する使用率 %
+
+en: Dashboard alarm
+tr: ダッシュボード警報
+
+en: Dashboard alarms
+tr: ダッシュボード警報
+
+en: (snoozed, {0} left)  
+tr: （スヌーズ中、残り {0}）  
+
+en: {0}{1}  -  now {2}
+tr: {0}{1}  -  現在 {2}
+
+en: List
+tr: 一覧
+
+en: {0} dashboard alarm{1}
+tr: ダッシュボード警報 {0} 件
+
+en:  ({0} snoozed)
+tr:  （{0} 件スヌーズ中）
+
+en: ...and {0} more (List shows all)
+tr: ...他 {0} 件（一覧ですべて表示）
+
+en: Remove...
+tr: 削除...
+
+en: Delete alarm
+tr: 警報を削除
+
+en: Keep
+tr: 残す
+
+en: Delete this alarm? It stops watching {0} and won't sound again. The chart stays on your dashboard. To be warned again later, add a new alarm from the chart's menu.
+tr: この警報を削除しますか？{0} の監視を停止し、今後鳴りません。グラフはダッシュボードに残ります。再び通知を受けたい場合は、グラフのメニューから新しい警報を追加してください。
+
+en: Edit
+tr: 編集
+
+en: Snooze all
+tr: すべてスヌーズ
+
+en: Unsnooze
+tr: スヌーズ解除
+
+en: Snooze {0:0.#} min
+tr: {0:0.#} 分スヌーズ
+
+en: This chart no longer exists.
+tr: このグラフはもう存在しません。
+
+en: Close
+tr: 閉じる
+
+en: Chart: 
+tr: グラフ: 
+
+en: Alarm enabled
+tr: 警報を有効化
+
+en: Watch
+tr: 監視対象
+
+en:  (the chart is set to totals, so the alarm uses 1 minute)
+tr:  （グラフが合計表示のため、警報は 1 分を使用します）
+
+en: The most this area's powered machines can make per minute, counting proliferator: the game's reference rate.
+tr: この範囲の電力が供給されている機械が 1 分間に作れる最大量（増産剤込み）。ゲームの基準値です。
+
+en: Consumption ({0} average{1}) as a % of max production. 90 means you are using 90% of what your machines can make.
+tr: 消費（{0} 平均{1}）の最大生産に対する %。90 は機械が作れる量の 90% を使っていることを意味します。
+
+en: Uses the chart's {0} average{1}, the same number the chart shows.
+tr: グラフの {0} 平均{1}（グラフに表示される値と同じ）を使用します。
+
+en:   Stock (total items in storage, as the chart shows)
+tr:   在庫（グラフ表示と同じ、保管中のアイテム合計）
+
+en: Trigger
+tr: 発動条件
+
+en: Below
+tr: 未満
+
+en: Above
+tr: 超過
+
+en: % drop from average
+tr: 平均からの低下 %
+
+en: Drop %
+tr: 低下 %
+
+en: Average over (minutes)
+tr: 平均期間（分）
+
+en: The average freezes while a drop is in progress.
+tr: 低下中は平均が固定されます。
+
+en: Reset average
+tr: 平均をリセット
+
+en: Threshold (items)
+tr: しきい値（個）
+
+en: Threshold (%)
+tr: しきい値（%）
+
+en: Threshold (per minute)
+tr: しきい値（毎分）
+
+en: Hold time (seconds)
+tr: 保持時間（秒）
+
+en: Play sound
+tr: 音を鳴らす
+
+en: Sounds (pick one or more; they play together)
+tr: 音（1 つ以上選択。同時に鳴ります）
+
+en: No sound picked: the alarm will be silent.
+tr: 音が選ばれていません：警報は無音になります。
+
+en: Test
+tr: テスト
+
+en: Repeat sound every (s, 0 = once)
+tr: 音の繰り返し間隔（秒、0 = 1 回）
+
+en: Snooze length (minutes)
+tr: スヌーズ時間（分）
+
+en:    average 
+tr:    平均 
+
+en:    (max production {0}/min)
+tr:    （最大生産 {0}/分）
+
+en: Now: waiting for the game to count machines and storage (a few seconds)...
+tr: 現在：ゲームが機械と保管庫を数えるのを待っています（数秒）...
+
+en: Now: {0}{1}{2}   state: {3}
+tr: 現在：{0}{1}{2}   状態：{3}
+
+en: Create
+tr: 作成
+
+en: Done
+tr: 完了
+
+en: Cancel
+tr: キャンセル
+
+en: Production/min
+tr: 生産/分
+
+en: Consumption/min
+tr: 消費/分
+
+en: Net/min
+tr: 差引/分
+
+en: Max production/min
+tr: 最大生産/分
+
+en: Use % of max
+tr: 最大に対する使用率
+
+en: Route Optimizer
+tr: Route Optimizer
+
+en: No alarms yet. Open the Dashboard, click a production or storage chart's menu button, and choose "Add alarm...".
+tr: 警報はまだありません。ダッシュボードを開き、生産または保管グラフのメニューボタンをクリックして「警報を追加...」を選んでください。
+
+en: [{0}] {1} - now {2}
+tr: [{0}] {1} - 現在 {2}
+
+en: Snooze
+tr: スヌーズ
+
+en: Delete
+tr: 削除
+
+en: Dashboard alarms play with sound off
+tr: サウンドオフでもダッシュボード警報を鳴らす
+
+en: Dashboard alarm volume
+tr: ダッシュボード警報の音量
+
+en: The two options above are added by the DashboardAlarms mod.
+tr: 上の 2 つのオプションは DashboardAlarms MOD によって追加されています。
+
+en: Add alarm...
+tr: 警報を追加...
+
+en: Edit alarm...
+tr: 警報を編集...
+
+en: Edit alarm (off)...
+tr: 警報を編集（オフ）...
+
+en: Cluster
+tr: 星団
+
+en: Local planet
+tr: 現在の惑星
+

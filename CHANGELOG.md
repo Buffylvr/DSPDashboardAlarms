@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.3.0
+- Every language the game offers: English, Simplified Chinese, French, German, Japanese, Korean, Spanish and
+  Russian, following the game's language, with English as the fallback. Everything but English was written by an
+  AI language model, best effort; corrections are very welcome.
+- Japanese, Korean and Russian text now draws with a system font when the game's font lacks the characters.
+
 ## 1.2.0
 - Snooze takes an alarm off the banner entirely (the banner disappears when every alarm is snoozed). Snoozed
   alarms stay in the alarm list with their countdown and Unsnooze.

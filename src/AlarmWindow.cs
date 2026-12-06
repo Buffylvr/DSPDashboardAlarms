@@ -479,7 +479,7 @@ namespace DashboardAlarms
 
         private static string RemoveQuestion(AlarmDefinition a) =>
             L.T($"Delete this alarm? It stops watching {AlarmManager.Describe(a)} and won't sound again. "
-            + "The chart stays on your dashboard. To be warned again later, add a new alarm from the chart's menu.",
+            + $"The chart stays on your dashboard. To be warned again later, add a new alarm from the chart's menu.",
             $"删除此警报？它将停止监视 {AlarmManager.Describe(a)}，且不会再响。图表仍保留在仪表盘上。以后如需提醒，请从图表菜单重新添加警报。");
 
         /// <summary>
@@ -683,6 +683,7 @@ namespace DashboardAlarms
             }
             GUILayout.EndHorizontal();
 
+            L.DrawNote();
             GUI.DragWindow();
         }
 
@@ -792,6 +793,7 @@ namespace DashboardAlarms
                 listOpen = false;
             }
             GUILayout.EndHorizontal();
+            L.DrawNote();
             GUI.DragWindow();
         }
 

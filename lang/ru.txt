@@ -1,0 +1,245 @@
+# Dashboard Alarms - русский. Переведено языковой моделью ИИ, насколько возможно. Исправления приветствуются.
+
+en: {0:0.#}% below {1:0.#}-min average
+tr: на {0:0.#}% ниже среднего за {1:0.#} мин
+
+en: /min
+tr: /мин
+
+en: Normal
+tr: Норма
+
+en: Pending
+tr: Ожидание
+
+en: Alarming
+tr: Тревога
+
+en: Snoozed
+tr: Отложена
+
+en: production
+tr: производство
+
+en: consumption
+tr: потребление
+
+en: net
+tr: баланс
+
+en: stock
+tr: запас
+
+en: max production
+tr: макс. производство
+
+en: use % of max production
+tr: % использования макс. производства
+
+en: Dashboard alarm
+tr: Тревога панели
+
+en: Dashboard alarms
+tr: Тревоги панели
+
+en: (snoozed, {0} left)  
+tr: (отложена, осталось {0})  
+
+en: {0}{1}  -  now {2}
+tr: {0}{1}  -  сейчас {2}
+
+en: List
+tr: Список
+
+en: {0} dashboard alarm{1}
+tr: Тревог панели: {0}
+
+en:  ({0} snoozed)
+tr:  (отложено: {0})
+
+en: ...and {0} more (List shows all)
+tr: ...и ещё {0} (в списке видны все)
+
+en: Remove...
+tr: Удалить...
+
+en: Delete alarm
+tr: Удалить тревогу
+
+en: Keep
+tr: Оставить
+
+en: Delete this alarm? It stops watching {0} and won't sound again. The chart stays on your dashboard. To be warned again later, add a new alarm from the chart's menu.
+tr: Удалить эту тревогу? Она перестанет следить за {0} и больше не прозвучит. График останется на панели. Чтобы снова получать предупреждения, добавьте новую тревогу из меню графика.
+
+en: Edit
+tr: Изменить
+
+en: Snooze all
+tr: Отложить все
+
+en: Unsnooze
+tr: Возобновить
+
+en: Snooze {0:0.#} min
+tr: Отложить на {0:0.#} мин
+
+en: This chart no longer exists.
+tr: Этого графика больше нет.
+
+en: Close
+tr: Закрыть
+
+en: Chart: 
+tr: График: 
+
+en: Alarm enabled
+tr: Тревога включена
+
+en: Watch
+tr: Следить за
+
+en:  (the chart is set to totals, so the alarm uses 1 minute)
+tr:  (график показывает итоги, поэтому тревога использует 1 минуту)
+
+en: The most this area's powered machines can make per minute, counting proliferator: the game's reference rate.
+tr: Максимум, который запитанные машины этой области могут произвести за минуту с учётом пролифератора: эталонное значение игры.
+
+en: Consumption ({0} average{1}) as a % of max production. 90 means you are using 90% of what your machines can make.
+tr: Потребление (среднее за {0}{1}) в % от макс. производства. 90 значит, что вы используете 90% того, что могут произвести ваши машины.
+
+en: Uses the chart's {0} average{1}, the same number the chart shows.
+tr: Использует среднее графика за {0}{1} — то же число, что показывает график.
+
+en:   Stock (total items in storage, as the chart shows)
+tr:   Запас (всего предметов на складах, как на графике)
+
+en: Trigger
+tr: Условие
+
+en: Below
+tr: Ниже
+
+en: Above
+tr: Выше
+
+en: % drop from average
+tr: % падения от среднего
+
+en: Drop %
+tr: Падение %
+
+en: Average over (minutes)
+tr: Среднее за (минут)
+
+en: The average freezes while a drop is in progress.
+tr: Среднее замораживается, пока идёт падение.
+
+en: Reset average
+tr: Сбросить среднее
+
+en: Threshold (items)
+tr: Порог (предметы)
+
+en: Threshold (%)
+tr: Порог (%)
+
+en: Threshold (per minute)
+tr: Порог (в минуту)
+
+en: Hold time (seconds)
+tr: Время удержания (секунды)
+
+en: Play sound
+tr: Воспроизводить звук
+
+en: Sounds (pick one or more; they play together)
+tr: Звуки (выберите один или несколько; они играют вместе)
+
+en: No sound picked: the alarm will be silent.
+tr: Звук не выбран: тревога будет беззвучной.
+
+en: Test
+tr: Проверить
+
+en: Repeat sound every (s, 0 = once)
+tr: Повторять звук каждые (с, 0 = один раз)
+
+en: Snooze length (minutes)
+tr: Длительность паузы (минуты)
+
+en:    average 
+tr:    среднее 
+
+en:    (max production {0}/min)
+tr:    (макс. производство {0}/мин)
+
+en: Now: waiting for the game to count machines and storage (a few seconds)...
+tr: Сейчас: ждём, пока игра подсчитает машины и склады (несколько секунд)...
+
+en: Now: {0}{1}{2}   state: {3}
+tr: Сейчас: {0}{1}{2}   состояние: {3}
+
+en: Create
+tr: Создать
+
+en: Done
+tr: Готово
+
+en: Cancel
+tr: Отмена
+
+en: Production/min
+tr: Производство/мин
+
+en: Consumption/min
+tr: Потребление/мин
+
+en: Net/min
+tr: Баланс/мин
+
+en: Max production/min
+tr: Макс. производство/мин
+
+en: Use % of max
+tr: % от макс.
+
+en: Route Optimizer
+tr: Route Optimizer
+
+en: No alarms yet. Open the Dashboard, click a production or storage chart's menu button, and choose "Add alarm...".
+tr: Тревог пока нет. Откройте панель, нажмите кнопку меню графика производства или хранения и выберите «Добавить тревогу...».
+
+en: [{0}] {1} - now {2}
+tr: [{0}] {1} - сейчас {2}
+
+en: Snooze
+tr: Отложить
+
+en: Delete
+tr: Удалить
+
+en: Dashboard alarms play with sound off
+tr: Тревоги панели звучат при выключенном звуке
+
+en: Dashboard alarm volume
+tr: Громкость тревог панели
+
+en: The two options above are added by the DashboardAlarms mod.
+tr: Две опции выше добавлены модом DashboardAlarms.
+
+en: Add alarm...
+tr: Добавить тревогу...
+
+en: Edit alarm...
+tr: Изменить тревогу...
+
+en: Edit alarm (off)...
+tr: Изменить тревогу (выкл.)...
+
+en: Cluster
+tr: Скопление
+
+en: Local planet
+tr: Текущая планета
+
