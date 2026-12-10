@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.3.1
+- Escape closes the Dashboard Alarms window first, before any game window.
+
 ## 1.3.0
 - Every language the game offers: English, Simplified Chinese, French, German, Japanese, Korean, Spanish and
   Russian, following the game's language, with English as the fallback. Everything but English was written by an

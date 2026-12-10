@@ -43,6 +43,7 @@ namespace DashboardAlarms
         private static GUIStyle bannerTitleStyle;
 
         public static bool EditorOpen => editing != null;
+        public static bool ListOpen => listOpen;
 
         /// <summary>True when the mouse is over one of our windows (used to keep clicks from reaching the game).</summary>
         public static bool MouseOverUs
@@ -445,7 +446,9 @@ namespace DashboardAlarms
                 singleLine[style] = one;
             }
             float pad = style.padding.horizontal;
-            float avail = Mathf.Max(20f, width - pad);
+            // wrap 6% early: the game font renders a little wider than single-line measurements, so a word that
+            // "just fits" by the count wraps on screen and the last line was cut off (user screenshot 2026-12-07)
+            float avail = Mathf.Max(20f, (width - pad) * 0.94f);
             float lineH = one.CalcSize(new GUIContent("Ag")).y - style.padding.vertical;
             float spaceW = one.CalcSize(new GUIContent("a a")).x - one.CalcSize(new GUIContent("aa")).x;
             int lines = 1;
