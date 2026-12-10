@@ -129,7 +129,8 @@ Other options are in `BepInEx/config/buffylvr.dsp.dashboardalarms.cfg`:
 | Setting | Default | Meaning |
 |---|---|---|
 | `General.SampleSeconds` | 2 | How often each alarm checks its chart's value. |
-| `General.StockRefreshSeconds` | 30 | How often stock and max-production alarms ask the game to recount. The game counts one planet per tick, so a lower number costs more CPU on very large saves. Minimum 5. |
+| `General.StockRefreshSeconds` | 30 | How often stock alarms recount storage and max-production alarms ask the game to recount machines. Minimum 5. |
+| `Debug.VerifyStockCount` | false | Logs the mod's stock count next to the game's own recount (for bug reports; the game's recount stutters on big saves). |
 | `Sound.AlarmVolumePercent` | 50 | Alarm volume, the same as the Settings slider. |
 | `Sound.PlayWithSoundOff` | true | The same as the Settings checkbox. |
 | `UI.Scale` | 1 | Size of the alarm windows and banner. |
@@ -140,9 +141,10 @@ Other options are in `BepInEx/config/buffylvr.dsp.dashboardalarms.cfg`:
 
 - Only item production and item storage charts can have alarms for now. Power, Dyson sphere and other
   charts can't yet.
-- **Storage counts:** the game only counts storage and machines when something asks, so the mod asks
-  for a recount every `StockRefreshSeconds`. Stock and max-production alarms therefore update every 30
-  seconds by default.
+- **Storage counts:** the game only counts storage and machines when something asks. Stock alarms count
+  their own items every `StockRefreshSeconds`, spread over frames at a small fixed time per frame, so there
+  is no stutter; on very large saves a whole-cluster stock alarm may refresh every couple of minutes.
+  Max-production alarms ask the game for a recount every `StockRefreshSeconds`.
 - **Deleted charts:** if you delete a chart's stat plan, its alarm is deleted too.
 - Tested on game version 0.10.35.29151.
 

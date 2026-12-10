@@ -21,7 +21,18 @@ namespace DashboardAlarms
         private static long lastSampleTick = -1;
         private static long lastStockRequestTick = -1;
         private static bool stockRequested;
-        private static bool stockFresh;
+        private static bool stockFresh;     // the game's recount finished (max-production alarms)
+        private static bool counterFresh;   // our own stock count finished (stock alarms)
+        private static long lastCountTick = -1;
+        private static readonly List<int> scratchItems = new List<int>();
+        private static readonly List<int> scratchFactories = new List<int>();
+        private static readonly List<int> areaFactories = new List<int>();
+
+        /// <summary>Test aid (config Debug/VerifyStockCount): after each own count, ask the game's recount for the
+        /// same stock charts and log both numbers side by side.</summary>
+        public static bool VerifyStockCount;
+        private static bool verifyWaiting;
+        private static readonly Dictionary<AlarmDefinition, double> verifyOurs = new Dictionary<AlarmDefinition, double>();
         private static ProductionExtraInfoCalculator hookedCalculator;
 
         public static int RaisedCount
@@ -75,6 +86,9 @@ namespace DashboardAlarms
             lastStockRequestTick = -1;
             stockRequested = false;
             stockFresh = false;
+            counterFresh = false;
+            lastCountTick = -1;
+            StockCounter.Reset();
             hookedCalculator = null;
         }
 
@@ -112,6 +126,15 @@ namespace DashboardAlarms
             long now = GameMain.gameTick;
             HookCalculator(data);
             RequestStockRefreshIfDue(data, now);
+            StartStockCountIfDue(data, now);
+            if (StockCounter.Step(data))
+            {
+                counterFresh = true;
+                if (VerifyStockCount)
+                {
+                    StartVerify(data);
+                }
+            }
 
             if (lastSampleTick >= 0 && now - lastSampleTick < (long)(SampleSeconds * TicksPerSecond) && now >= lastSampleTick)
             {
@@ -121,6 +144,8 @@ namespace DashboardAlarms
 
             bool readStock = stockFresh;
             stockFresh = false;
+            bool readCount = counterFresh;
+            counterFresh = false;
             for (int i = Alarms.Count - 1; i >= 0; i--)
             {
                 AlarmDefinition a = Alarms[i];
@@ -135,9 +160,17 @@ namespace DashboardAlarms
                 double sample = double.NaN;
                 if (a.metric == AlarmMetric.Stock)
                 {
-                    if (readStock && plan is AstroStorageStatPlan sp && StatReader.TryReadStock(sp, out double stock))
+                    if (readCount && plan is AstroStorageStatPlan sp)
                     {
-                        sample = stock;
+                        StatReader.CollectFactories(data, sp.astroFilter, areaFactories);
+                        if (StockCounter.TryRead(sp.itemId, areaFactories, StatReader.ChartIncludesPlayer(data, sp.astroFilter), out double stock))
+                        {
+                            sample = stock;
+                        }
+                        else
+                        {
+                            RequestRecountSoon(); // item or area changed since the pass started
+                        }
                     }
                 }
                 else if (plan is AstroItemProductionStatPlan pp)
@@ -473,8 +506,39 @@ namespace DashboardAlarms
             hookedCalculator = calc;
         }
 
+        private static void StartVerify(GameData data)
+        {
+            verifyOurs.Clear();
+            foreach (AlarmDefinition a in Alarms)
+            {
+                if (a.metric == AlarmMetric.Stock && ResolvePlan(data, a) is AstroStorageStatPlan sp && sp.itemId > 0)
+                {
+                    StatReader.CollectFactories(data, sp.astroFilter, areaFactories);
+                    if (StockCounter.TryRead(sp.itemId, areaFactories, StatReader.ChartIncludesPlayer(data, sp.astroFilter), out double ours))
+                    {
+                        verifyOurs[a] = ours;
+                        sp.CalculateExtraInfo();
+                    }
+                }
+            }
+            verifyWaiting = verifyOurs.Count > 0;
+        }
+
         private static void OnCalculatorFinished(double _)
         {
+            if (verifyWaiting)
+            {
+                verifyWaiting = false;
+                GameData data = GameMain.data;
+                foreach (KeyValuePair<AlarmDefinition, double> kv in verifyOurs)
+                {
+                    if (data != null && ResolvePlan(data, kv.Key) is AstroStorageStatPlan sp && StatReader.TryReadStock(sp, out double game))
+                    {
+                        Plugin.Log.LogInfo($"VerifyStockCount: {StatReader.ItemName(sp.itemId)} in {StatReader.AreaName(data, sp.astroFilter)}: ours {kv.Value:N0}, game {game:N0}, diff {kv.Value - game:+#,0;-#,0;0} (ours counted earlier; live stock moves in between)");
+                    }
+                }
+                verifyOurs.Clear();
+            }
             // Only trust a recount that included our request. The dashboard's own recounts may cover
             // just the planets of its current page, and right after a load every other planet still
             // reads 0 until it has been counted once.
@@ -489,6 +553,41 @@ namespace DashboardAlarms
         public static void RequestRecountSoon()
         {
             lastStockRequestTick = -1;
+            lastCountTick = -1;
+        }
+
+        /// <summary>Stock alarms: start our own count (StockCounter) every StockRefreshSeconds.</summary>
+        private static void StartStockCountIfDue(GameData data, long now)
+        {
+            if (StockCounter.Running)
+            {
+                return;
+            }
+            long interval = (long)(Math.Max(5f, StockRefreshSeconds) * TicksPerSecond);
+            if (lastCountTick >= 0 && now - lastCountTick < interval && now >= lastCountTick)
+            {
+                return;
+            }
+            scratchItems.Clear();
+            scratchFactories.Clear();
+            foreach (AlarmDefinition a in Alarms)
+            {
+                if (a.metric != AlarmMetric.Stock)
+                {
+                    continue;
+                }
+                if (ResolvePlan(data, a) is AstroStorageStatPlan sp && sp.itemId > 0)
+                {
+                    scratchItems.Add(sp.itemId);
+                    StatReader.CollectFactories(data, sp.astroFilter, areaFactories);
+                    scratchFactories.AddRange(areaFactories);
+                }
+            }
+            lastCountTick = now;
+            if (scratchItems.Count > 0)
+            {
+                StockCounter.Begin(scratchItems, scratchFactories);
+            }
         }
 
         private static void RequestStockRefreshIfDue(GameData data, long now)
@@ -505,9 +604,9 @@ namespace DashboardAlarms
             bool any = false;
             foreach (AlarmDefinition a in Alarms)
             {
-                if (!a.enabled || !Metrics.NeedsRecount(a.metric))
+                if (!a.enabled || !Metrics.NeedsMax(a.metric))
                 {
-                    continue;
+                    continue; // stock alarms use StockCounter
                 }
                 // queues the plan's factories; the game counts one per tick
                 StatPlan plan = ResolvePlan(data, a);

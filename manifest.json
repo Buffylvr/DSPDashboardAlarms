@@ -1,6 +1,6 @@
 {
   "name": "DashboardAlarms",
-  "version_number": "1.3.1",
+  "version_number": "1.4.0",
   "website_url": "https://github.com/Buffylvr/DSPDashboardAlarms",
   "description": "Alarms for Dashboard charts: watch production, consumption, max production, use % of max or stock, with a flashing chart border, an on-screen banner and sound. Ctrl+Shift+A lists all alarms.",
   "dependencies": [

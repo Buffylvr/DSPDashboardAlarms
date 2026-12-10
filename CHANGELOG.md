@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.4.0
+- **No more stutter from stock alarms on big saves.** Stock alarms no longer use the game's recount, which counts
+  a whole planet in one tick (measured up to ~50 ms on a 2M-science save, every `StockRefreshSeconds`). The mod now
+  counts only the items your stock alarms watch, in the same places the game's storage chart counts (boxes, tanks,
+  stations, drones and vessels, distributors, belts, machines, sorters, turrets, your inventory), spread over
+  frames at a small fixed time per frame (~0.15 ms). Tested against the game's own count: within 1% on 3.9M belts,
+  the difference being stock that moved between the two counts.
+- On very large saves a whole-cluster stock alarm may refresh every couple of minutes instead of every 30 seconds:
+  the count only uses a sliver of each frame, so the game keeps its CPU.
+- Max-production and use-% alarms still use the game's recount (only it works out machine speeds).
+- New `Debug.VerifyStockCount` option (off): logs the mod's count next to the game's, for bug reports.
+
 ## 1.3.1
 - Escape closes the Dashboard Alarms window first, before any game window.
 

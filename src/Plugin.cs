@@ -17,7 +17,7 @@ namespace DashboardAlarms
     {
         public const string Guid = "buffylvr.dsp.dashboardalarms";
         public const string Name = "Dashboard Alarms";
-        public const string Version = "1.3.1";
+        public const string Version = "1.4.0";
         private const string ZhNote = "\n（中文由 AI 语言模型生成，作者不懂中文。）";
 
         internal static ManualLogSource Log;
@@ -58,6 +58,7 @@ namespace DashboardAlarms
             }
         }
         private ConfigEntry<KeyboardShortcut> listHotkey;
+        private ConfigEntry<bool> verifyStockCount;
         private Harmony harmony;
 
         private void Awake()
@@ -68,8 +69,8 @@ namespace DashboardAlarms
                 "How often (seconds) every alarm checks its chart's value.\n"
                 + "每个警报检查其图表数值的间隔（秒）。" + ZhNote);
             stockRefreshSeconds = Config.Bind("General", "StockRefreshSeconds", 30f,
-                "How often (seconds) stock and max-production alarms ask the game to recount storage and machines. The game counts one planet per tick, so lower values cost more CPU on big saves. Minimum 5.\n"
-                + "库存和最大产能警报请求游戏重新统计仓储和设备的间隔（秒）。游戏每帧统计一个星球，数值越小在大型存档上越耗 CPU。最小 5。" + ZhNote);
+                "How often (seconds) stock alarms recount storage (spread over frames, a fixed small time per frame) and max-production alarms ask the game to recount machines (one planet per tick, costly on big saves). Minimum 5.\n"
+                + "库存警报重新统计仓储（分摊到多帧，每帧只用固定的少量时间）以及最大产能警报请求游戏重新统计设备（每帧一个星球，在大型存档上开销较大）的间隔（秒）。最小 5。" + ZhNote);
             alarmVolumePercent = Config.Bind("Sound", "AlarmVolumePercent", 50,
                 new ConfigDescription("Alarm sound volume in percent. Also the \"Dashboard alarm volume\" slider in the game's Settings > Audio tab.\n"
                     + "警报音量（百分比）。也可在游戏 设置 > 音频 中的“仪表盘警报音量”滑块调整。" + ZhNote,
@@ -86,6 +87,9 @@ namespace DashboardAlarms
                 + "警报横幅的位置：其水平中心与顶部在屏幕上的比例（0 到 1）。在游戏中拖动横幅即可设置；双击横幅可恢复默认。留空：屏幕顶部居中。" + ZhNote);
             listHotkey = Config.Bind("UI", "AlarmListHotkey", new KeyboardShortcut(KeyCode.A, KeyCode.LeftControl, KeyCode.LeftShift),
                 "Opens/closes the list of all dashboard alarms.\n打开/关闭所有仪表盘警报的列表。" + ZhNote);
+            verifyStockCount = Config.Bind("Debug", "VerifyStockCount", false,
+                "Test aid: after each stock count, also run the game's own recount for the same charts and write both numbers to the BepInEx log. Costs the game's recount (stutter on big saves); leave off.\n"
+                + "测试用：每次库存统计后，同时运行游戏自身的重新统计并将两个数值写入 BepInEx 日志。会产生游戏重新统计的开销；请保持关闭。" + ZhNote);
             ApplyConfig();
             Config.SettingChanged += (_, __) => ApplyConfig();
 
@@ -100,6 +104,7 @@ namespace DashboardAlarms
         {
             AlarmManager.SampleSeconds = Mathf.Max(0.5f, sampleSeconds.Value);
             AlarmManager.StockRefreshSeconds = Mathf.Max(5f, stockRefreshSeconds.Value);
+            AlarmManager.VerifyStockCount = verifyStockCount.Value;
             AlarmManager.AlarmVolume = Mathf.Clamp(alarmVolumePercent.Value, 0, 100) / 100f;
             PlayWithSoundOff = playWithSoundOff.Value;
             UiScale = Mathf.Clamp(uiScale.Value, 0.5f, 3f);

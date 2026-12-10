@@ -167,6 +167,25 @@ namespace DashboardAlarms
             }
         }
 
+        /// <summary>Whether the storage chart adds the player's inventory (AstroStorageStatPlan.GetDetailedStorageCount).</summary>
+        public static bool ChartIncludesPlayer(GameData data, int astroFilter)
+        {
+            if (astroFilter == -1)
+            {
+                return true;
+            }
+            if (astroFilter == 0)
+            {
+                return data.localPlanet != null && !data.mainPlayer.sailing;
+            }
+            if (astroFilter % 100 == 0)
+            {
+                StarData star = data.galaxy.StarById(astroFilter / 100);
+                return star == null || data.localStar == star;
+            }
+            return data.localPlanet != null && data.localPlanet.astroId == astroFilter && !data.mainPlayer.sailing;
+        }
+
         public static string ItemName(int itemId)
         {
             ItemProto proto = itemId > 0 ? LDB.items.Select(itemId) : null;
