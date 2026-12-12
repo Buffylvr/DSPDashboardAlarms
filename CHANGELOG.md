@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.4.1
+- **No more stutter from max-production alarms either.** "Max production" and "Use % of max" alarms no longer ask
+  the game for a recount (it walked every planet of the alarm's area, 10-25 ms per big planet on a 2M-science save).
+  The mod now adds up only the watched items' reference production speeds with the game's own formulas
+  (assemblers, matrix labs, miners, fractionators, gamma receivers, orbital collectors; best unlocked
+  proliferator; only powered machines), spread over frames at a small fixed time per frame (~0.15 ms).
+- New `Debug.VerifyMax` option (off): logs the mod's max-production count next to the game's, for bug reports.
+
 ## 1.4.0
 - **No more stutter from stock alarms on big saves.** Stock alarms no longer use the game's recount, which counts
   a whole planet in one tick (measured up to ~50 ms on a 2M-science save, every `StockRefreshSeconds`). The mod now
@@ -9,7 +17,7 @@
   the difference being stock that moved between the two counts.
 - On very large saves a whole-cluster stock alarm may refresh every couple of minutes instead of every 30 seconds:
   the count only uses a sliver of each frame, so the game keeps its CPU.
-- Max-production and use-% alarms still use the game's recount (only it works out machine speeds).
+- Max-production and use-% alarms used the game's recount in 1.4.0; 1.4.1 replaces it.
 - New `Debug.VerifyStockCount` option (off): logs the mod's count next to the game's, for bug reports.
 
 ## 1.3.1

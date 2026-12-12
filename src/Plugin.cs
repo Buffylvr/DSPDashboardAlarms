@@ -17,7 +17,7 @@ namespace DashboardAlarms
     {
         public const string Guid = "buffylvr.dsp.dashboardalarms";
         public const string Name = "Dashboard Alarms";
-        public const string Version = "1.4.0";
+        public const string Version = "1.4.1";
         private const string ZhNote = "\n（中文由 AI 语言模型生成，作者不懂中文。）";
 
         internal static ManualLogSource Log;
@@ -59,6 +59,7 @@ namespace DashboardAlarms
         }
         private ConfigEntry<KeyboardShortcut> listHotkey;
         private ConfigEntry<bool> verifyStockCount;
+        private ConfigEntry<bool> verifyMax;
         private Harmony harmony;
 
         private void Awake()
@@ -104,6 +105,10 @@ namespace DashboardAlarms
         {
             AlarmManager.SampleSeconds = Mathf.Max(0.5f, sampleSeconds.Value);
             AlarmManager.StockRefreshSeconds = Mathf.Max(5f, stockRefreshSeconds.Value);
+            verifyMax = Config.Bind("Debug", "VerifyMax", false,
+                "Test aid: after each own max-production count, also run the game's own recount for the same charts and write both numbers to the BepInEx log. Costs the game's recount (stutter on big saves); leave off.\n"
+                + "测试用：每次最大产量统计后，同时运行游戏自身的重新统计并将两个数值写入 BepInEx 日志。会产生游戏重新统计的开销；请保持关闭。" + ZhNote);
+            AlarmManager.VerifyMax = verifyMax.Value;
             AlarmManager.VerifyStockCount = verifyStockCount.Value;
             AlarmManager.AlarmVolume = Mathf.Clamp(alarmVolumePercent.Value, 0, 100) / 100f;
             PlayWithSoundOff = playWithSoundOff.Value;

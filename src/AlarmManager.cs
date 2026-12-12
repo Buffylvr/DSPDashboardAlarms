@@ -21,7 +21,12 @@ namespace DashboardAlarms
         private static long lastSampleTick = -1;
         private static long lastStockRequestTick = -1;
         private static bool stockRequested;
-        private static bool stockFresh;     // the game's recount finished (max-production alarms)
+        private static bool stockFresh;     // the game's recount finished (max-production alarms; only with VerifyMax)
+        private static long lastMaxTick = -1;
+        private static bool maxFresh;       // our MaxCounter finished a pass (1.4.1)
+        /// <summary>Test aid: after each own max pass, also ask the game's (expensive) recount and log both.</summary>
+        public static bool VerifyMax;
+        private static readonly Dictionary<AlarmDefinition, double> verifyMaxOurs = new Dictionary<AlarmDefinition, double>();
         private static bool counterFresh;   // our own stock count finished (stock alarms)
         private static long lastCountTick = -1;
         private static readonly List<int> scratchItems = new List<int>();
@@ -89,6 +94,9 @@ namespace DashboardAlarms
             counterFresh = false;
             lastCountTick = -1;
             StockCounter.Reset();
+            MaxCounter.Reset();
+            lastMaxTick = -1;
+            maxFresh = false;
             hookedCalculator = null;
         }
 
@@ -125,7 +133,11 @@ namespace DashboardAlarms
             }
             long now = GameMain.gameTick;
             HookCalculator(data);
-            RequestStockRefreshIfDue(data, now);
+            StartMaxCountIfDue(data, now);
+            if (MaxCounter.Step(data))
+            {
+                maxFresh = true;
+            }
             StartStockCountIfDue(data, now);
             if (StockCounter.Step(data))
             {
@@ -142,8 +154,8 @@ namespace DashboardAlarms
             }
             lastSampleTick = now;
 
-            bool readStock = stockFresh;
-            stockFresh = false;
+            bool readMax = maxFresh;
+            maxFresh = false;
             bool readCount = counterFresh;
             counterFresh = false;
             for (int i = Alarms.Count - 1; i >= 0; i--)
@@ -175,10 +187,24 @@ namespace DashboardAlarms
                 }
                 else if (plan is AstroItemProductionStatPlan pp)
                 {
-                    if (readStock && Metrics.NeedsMax(a.metric))
+                    if (readMax && Metrics.NeedsMax(a.metric))
                     {
-                        a.lastMax = StatReader.ReadMaxProduction(pp);
-                        a.hasMax = true;
+                        StatReader.CollectFactories(data, pp.astroFilter, areaFactories);
+                        if (MaxCounter.TryRead(pp.itemId, areaFactories, out double max))
+                        {
+                            a.lastMax = max;
+                            a.hasMax = true;
+                            if (VerifyMax)
+                            {
+                                verifyMaxOurs[a] = max;
+                                pp.CalculateExtraInfo();
+                                stockRequested = true;
+                            }
+                        }
+                        else
+                        {
+                            RequestRecountSoon(); // item or area changed since the pass started
+                        }
                     }
                     if (StatReader.TryReadRates(data, pp, out double prod, out double cons))
                     {
@@ -539,6 +565,19 @@ namespace DashboardAlarms
                 }
                 verifyOurs.Clear();
             }
+            if (stockRequested && verifyMaxOurs.Count > 0)
+            {
+                GameData vd = GameMain.data;
+                foreach (KeyValuePair<AlarmDefinition, double> kv in verifyMaxOurs)
+                {
+                    if (vd != null && ResolvePlan(vd, kv.Key) is AstroItemProductionStatPlan vp)
+                    {
+                        double game = StatReader.ReadMaxProduction(vp);
+                        Plugin.Log.LogInfo($"VerifyMax: {StatReader.ItemName(vp.itemId)} in {StatReader.AreaName(vd, vp.astroFilter)}: ours {kv.Value:N1}/min, game {game:N1}/min, diff {kv.Value - game:+0.0;-0.0;0}");
+                    }
+                }
+                verifyMaxOurs.Clear();
+            }
             // Only trust a recount that included our request. The dashboard's own recounts may cover
             // just the planets of its current page, and right after a load every other planet still
             // reads 0 until it has been counted once.
@@ -554,6 +593,7 @@ namespace DashboardAlarms
         {
             lastStockRequestTick = -1;
             lastCountTick = -1;
+            lastMaxTick = -1;
         }
 
         /// <summary>Stock alarms: start our own count (StockCounter) every StockRefreshSeconds.</summary>
@@ -587,6 +627,40 @@ namespace DashboardAlarms
             if (scratchItems.Count > 0)
             {
                 StockCounter.Begin(scratchItems, scratchFactories);
+            }
+        }
+
+        /// <summary>Max-production alarms: start our own pass (MaxCounter) every StockRefreshSeconds (1.4.1).</summary>
+        private static void StartMaxCountIfDue(GameData data, long now)
+        {
+            if (MaxCounter.Running)
+            {
+                return;
+            }
+            long interval = (long)(Math.Max(5f, StockRefreshSeconds) * TicksPerSecond);
+            if (lastMaxTick >= 0 && now - lastMaxTick < interval && now >= lastMaxTick)
+            {
+                return;
+            }
+            scratchItems.Clear();
+            scratchFactories.Clear();
+            foreach (AlarmDefinition a in Alarms)
+            {
+                if (!Metrics.NeedsMax(a.metric))
+                {
+                    continue;
+                }
+                if (ResolvePlan(data, a) is AstroItemProductionStatPlan pp && pp.itemId > 0)
+                {
+                    scratchItems.Add(pp.itemId);
+                    StatReader.CollectFactories(data, pp.astroFilter, areaFactories);
+                    scratchFactories.AddRange(areaFactories);
+                }
+            }
+            lastMaxTick = now;
+            if (scratchItems.Count > 0)
+            {
+                MaxCounter.Begin(data, scratchItems, scratchFactories);
             }
         }
 

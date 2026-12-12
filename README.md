@@ -129,8 +129,9 @@ Other options are in `BepInEx/config/buffylvr.dsp.dashboardalarms.cfg`:
 | Setting | Default | Meaning |
 |---|---|---|
 | `General.SampleSeconds` | 2 | How often each alarm checks its chart's value. |
-| `General.StockRefreshSeconds` | 30 | How often stock alarms recount storage and max-production alarms ask the game to recount machines. Minimum 5. |
+| `General.StockRefreshSeconds` | 30 | How often stock alarms recount storage and max-production alarms recount machines (both spread over frames, no game recount). Minimum 5. |
 | `Debug.VerifyStockCount` | false | Logs the mod's stock count next to the game's own recount (for bug reports; the game's recount stutters on big saves). |
+| `Debug.VerifyMax` | false | Logs the mod's max-production count next to the game's own recount (for bug reports; the game's recount stutters on big saves). |
 | `Sound.AlarmVolumePercent` | 50 | Alarm volume, the same as the Settings slider. |
 | `Sound.PlayWithSoundOff` | true | The same as the Settings checkbox. |
 | `UI.Scale` | 1 | Size of the alarm windows and banner. |
@@ -144,7 +145,8 @@ Other options are in `BepInEx/config/buffylvr.dsp.dashboardalarms.cfg`:
 - **Storage counts:** the game only counts storage and machines when something asks. Stock alarms count
   their own items every `StockRefreshSeconds`, spread over frames at a small fixed time per frame, so there
   is no stutter; on very large saves a whole-cluster stock alarm may refresh every couple of minutes.
-  Max-production alarms ask the game for a recount every `StockRefreshSeconds`.
+  Max-production alarms do the same with their own machine count (the same formulas the game uses; only powered
+  machines), so they no longer trigger the game's recount either.
 - **Deleted charts:** if you delete a chart's stat plan, its alarm is deleted too.
 - Tested on game version 0.10.35.29151.
 
